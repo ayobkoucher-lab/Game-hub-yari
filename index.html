@@ -1,6 +1,972 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Game Hub — Would You Rather, Brain Quiz &amp; Arcade Runner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Warm paper-and-ember design tokens with automatic dark-mode adaptation */
+    :root {
+      --bg: #fbf7f2;
+      --card: #fffdfb;
+      --tx: #1e1814;
+      --ac: #e85d1a;
+      --ok: #22c55e;
+      --wn: #f59e0b;
+      --no: #e11d48;
+      --mu: #78685c;
+      --ln: #ecd8c4;
+      --soft: #fff0e2;
+      --stage: #090d16;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16110d;
+        --card: #221b15;
+        --tx: #f7ede2;
+        --mu: #b5a392;
+        --ln: #3a2f25;
+        --soft: #2e241b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--tx);
+      font-family: system-ui, -apple-system, "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 500px;
+      padding: 14px 14px 72px;
+    }
+
+    .runtime-err {
+      background: rgba(225, 29, 72, 0.14);
+      border: 1.5px solid var(--no);
+      color: var(--tx);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* Language Switcher & Global Utility Bar */
+    .langbar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .langbar button {
+      margin: 0;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1.5px solid var(--ln);
+      background: var(--card);
+      color: var(--tx);
+      cursor: pointer;
+    }
+
+    .langbar button.on {
+      background: var(--ac);
+      color: #ffffff;
+      border-color: var(--ac);
+    }
+
+    .top-utility-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sound-pill-btn {
+      width: auto;
+      margin: 0;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sound-pill-btn.sound-on {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .sound-pill-btn.sound-off {
+      color: var(--mu);
+    }
+
+    .coin-chip-btn {
+      width: auto;
+      margin: 0;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--ac);
+      border: 1.5px solid var(--ac);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--ln);
+      border-radius: 18px;
+      padding: 15px;
+      margin: 10px 0;
+    }
+
+    /* Would You Rather Card Themes */
+    .card.wyr-theme-sunset {
+      background: linear-gradient(155deg, rgba(232, 93, 26, 0.14), var(--card) 62%);
+      border-color: var(--ac);
+    }
+
+    .card.wyr-theme-slate {
+      background: #18202c;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+
+    .card.wyr-theme-slate .subtitle,
+    .card.wyr-theme-slate .env-line,
+    .card.wyr-theme-slate .opt-pct {
+      color: #94a3b8;
+    }
+
+    .card.wyr-theme-slate .notice {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+
+    .card.wyr-theme-mint {
+      background: linear-gradient(155deg, rgba(34, 197, 94, 0.14), var(--card) 62%);
+      border-color: #22c55e;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--ac);
+      border: 1px solid var(--ln);
+      margin-bottom: 6px;
+    }
+
+    .hub-head-flex {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 2px 0 4px;
+    }
+
+    .hub-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .hub-card-title {
+      margin: 2px 0 6px;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--mu);
+      line-height: 1.5;
+    }
+
+    /* Profile XP Bar & Daily Challenge */
+    .profile-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--card);
+      border: 2px solid var(--ln);
+    }
+
+    .avatar-badge.frame-gold {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .avatar-badge.frame-fire {
+      border-color: #e85d1a;
+      box-shadow: 0 0 0 2px rgba(232, 93, 26, 0.28);
+    }
+
+    .avatar-badge.frame-diamond {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
+    }
+
+    .xp-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ln);
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--ac), var(--wn));
+      transition: width 0.3s ease;
+    }
+
+    .daily-card {
+      background: linear-gradient(135deg, var(--soft), var(--card));
+      border: 1.5px solid var(--ac);
+    }
+
+    .daily-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hub-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .hub-stat-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--tx);
+      border: 1px solid var(--ln);
+    }
+
+    .hub-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    input[type=text],
+    textarea,
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      margin: 5px 0;
+      border-radius: 12px;
+      border: 1.5px solid var(--ln);
+      background: var(--bg);
+      color: var(--tx);
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 64px;
+      resize: vertical;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--ac);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      border: 0;
+      border-radius: 13px;
+      padding: 12px 14px;
+      width: 100%;
+      margin: 5px 0;
+      cursor: pointer;
+      background: var(--ac);
+      color: #ffffff;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    button:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    button.secondary,
+    button.opt {
+      background: var(--soft);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+    }
+
+    button.hub-play-btn {
+      margin-top: 12px;
+      margin-bottom: 0;
+      background: var(--soft);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    button.hub-play-btn:hover {
+      background: var(--ac);
+      color: #ffffff;
+      border-color: var(--ac);
+    }
+
+    button.btn-inline {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 11px;
+    }
+
+    button.btn-danger {
+      background: var(--no);
+      color: #ffffff;
+    }
+
+    button.btn-ok {
+      background: var(--ok);
+      color: #0b1810;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Would You Rather styles */
+    .mode-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .mode-grid-4 button {
+      margin: 0;
+      padding: 9px 6px;
+      font-size: 12px;
+      line-height: 1.3;
+      background: var(--bg);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+    }
+
+    .mode-grid-4 button.active {
+      background: var(--ac);
+      color: #ffffff;
+      border-color: var(--ac);
+    }
+
+    .cat-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin: 8px 0;
+    }
+
+    .cat-strip button {
+      width: auto;
+      margin: 0;
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+      white-space: nowrap;
+    }
+
+    .cat-strip button.active {
+      background: var(--ac);
+      color: #ffffff;
+      border-color: var(--ac);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .prompt {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.45;
+      margin: 6px 0 10px;
+    }
+
+    .notice {
+      font-size: 13px;
+      color: var(--mu);
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      border-radius: 12px;
+      padding: 8px 11px;
+      margin: 6px 0;
+      line-height: 1.45;
+    }
+
+    .notice.highlight {
+      border-color: var(--ac);
+      color: var(--tx);
+      font-weight: 600;
+    }
+
+    button.opt-card {
+      background: var(--card);
+      color: var(--tx);
+      border: 2px solid var(--ln);
+      border-radius: 16px;
+      padding: 13px 14px;
+      text-align: start;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 4px 0;
+    }
+
+    button.opt-card:hover:not(:disabled) {
+      border-color: var(--ac);
+    }
+
+    button.opt-card.picked {
+      border-color: var(--ac);
+      background: var(--soft);
+    }
+
+    button.opt-card.matched {
+      border-color: var(--ok);
+      background: var(--ok);
+      color: #09150d;
+    }
+
+    button.opt-card.picked-reveal {
+      border-color: var(--ac);
+      background: var(--ac);
+      color: #ffffff;
+    }
+
+    .opt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .opt-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ac);
+    }
+
+    .opt-pct {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--mu);
+      direction: ltr;
+    }
+
+    button.opt-card.matched .opt-tag,
+    button.opt-card.matched .opt-pct,
+    button.opt-card.picked-reveal .opt-tag,
+    button.opt-card.picked-reveal .opt-pct {
+      color: inherit;
+    }
+
+    .opt-body {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.45;
+      width: 100%;
+    }
+
+    .pct-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--ln);
+      overflow: hidden;
+    }
+
+    .pct-fill {
+      height: 100%;
+      background: var(--ac);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pctShiftPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.022); }
+      100% { transform: scale(1); }
+    }
+
+    .opt-card.shift-bounce {
+      animation: pctShiftPulse 0.35s ease;
+    }
+
+    button.opt-card.matched .pct-track,
+    button.opt-card.picked-reveal .pct-track {
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    button.opt-card.matched .pct-fill {
+      background: #09150d;
+    }
+
+    button.opt-card.picked-reveal .pct-fill {
+      background: #ffffff;
+    }
+
+    .or-divider {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ac);
+      background: var(--soft);
+      border: 1px solid var(--ln);
+      border-radius: 999px;
+      padding: 2px 12px;
+      margin: 2px auto;
+      width: fit-content;
+    }
+
+    .reaction-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .reaction-bar button {
+      margin: 0;
+      padding: 7px 6px;
+      font-size: 16px;
+      background: var(--bg);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.9fr;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .action-row button {
+      margin: 0;
+      padding: 10px 8px;
+      font-size: 12px;
+    }
+
+    .room-code-big {
+      text-align: center;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      color: var(--ac);
+      direction: ltr;
+      padding: 6px 0;
+      cursor: pointer;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 6px 0;
+    }
+
+    .row-flex > .grow {
+      flex: 1 1 120px;
+    }
+
+    /* Brain Quiz styles */
+    .quiz-opt {
+      background: var(--card);
+      color: var(--tx);
+      border: 2px solid var(--ln);
+      text-align: start;
+      font-size: 16px;
+      padding: 13px 14px;
+    }
+
+    .quiz-opt.sel {
+      border-color: var(--ac);
+      background: var(--soft);
+    }
+
+    .quiz-opt.ok {
+      background: var(--ok);
+      color: #09150d;
+      border-color: var(--ok);
+    }
+
+    .quiz-opt.no {
+      background: var(--no);
+      color: #ffffff;
+      border-color: var(--no);
+    }
+
+    .quiz-opt.hidden-5050 {
+      opacity: 0.24;
+      text-decoration: line-through;
+    }
+
+    .quiz-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .quiz-bar {
+      height: 10px;
+      background: var(--ln);
+      border-radius: 9px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .quiz-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--ac);
+      transition: width 0.2s linear, background-color 0.2s ease;
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .quiz-fill.urgent {
+      background: var(--wn);
+      animation: urgentPulse 0.55s infinite;
+    }
+
+    .streak-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--ac);
+      border: 1.5px solid var(--ac);
+    }
+
+    .lifeline-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .lifeline-bar button {
+      margin: 0;
+      padding: 8px 10px;
+      font-size: 12px;
+      background: var(--soft);
+      color: var(--tx);
+      border: 1.5px solid var(--ac);
+    }
+
+    .quiz-q {
+      font-size: 20px;
+      line-height: 1.6;
+      margin: 10px 0 14px;
+      font-weight: 700;
+    }
+
+    .quiz-t {
+      text-align: center;
+      color: var(--mu);
+      font-size: 14px;
+      margin: 4px 0;
+    }
+
+    .quiz-pn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      margin: 4px 0;
+      font-weight: 600;
+    }
+
+    .quiz-bd {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      margin: 4px 0;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      font-weight: 700;
+    }
+
+    .quiz-bd.me {
+      border: 2px solid var(--ac);
+    }
+
+    .quiz-bd i {
+      font-style: normal;
+      color: var(--ok);
+      font-size: 13px;
+    }
+
+    /* Modals (Shop, Custom Studio, Result Card) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(22, 17, 13, 0.72);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-y: auto;
+      padding: 18px 14px 48px;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      color: var(--tx);
+      border: 2px solid var(--ac);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+    }
+
+    .saved-item {
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      padding: 11px;
+      margin: 8px 0;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .shop-item {
+      background: var(--bg);
+      border: 1.5px solid var(--ln);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .shop-item.equipped {
+      border-color: var(--ok);
+      background: var(--soft);
+    }
+
+    .swatch-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .share-card-box {
+      background: linear-gradient(135deg, var(--soft), var(--bg));
+      border: 2px dashed var(--ac);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      background: var(--tx);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 8px 0;
+      cursor: pointer;
+    }
+
+    .chk-label input {
+      width: auto;
+      accent-color: var(--ac);
+    }
+
+    .env-line {
+      font-size: 12px;
+      color: var(--mu);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .env-line .ok-txt {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .env-line .warn-txt {
+      color: var(--no);
+      font-weight: 700;
+    }
+
+    /* Arcade Runner styles */
+    .runner-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .runner-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      border-radius: 13px;
+      padding: 8px 10px;
+    }
+
+    .runner-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .runner-pill {
+      background: var(--card);
+      border: 1px solid var(--ln);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      di
+      <!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Game Hub — Brain Quiz Settings</title>
@@ -420,5 +1386,5 @@
     });
   </script>
 </body>
-  </html>
+</html>
   
