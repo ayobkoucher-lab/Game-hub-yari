@@ -1,735 +1,945 @@
-updated_html = """<!DOCTYPE html>
-<html lang="ku" dir="rtl">
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ژۆرا یاریان — Game Hub</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Game Hub — Would You Rather, Brain Quiz & Arcade Runner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
+    /* Warm paper-and-ember design tokens with automatic dark mode */
     :root {
-      --bg: #050811;
-      --surface: #0d1528;
-      --surface-2: #15213d;
-      --surface-3: #1c2c52;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --accent-3: #a855f7;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: #22345c;
-      --radius: 16px;
-      --shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.72);
+      --bg: #fff7ec;
+      --card: #ffffff;
+      --tx: #2b2118;
+      --ac: #e8590c;
+      --ok: #2f9e44;
+      --no: #e03131;
+      --mu: #8a7b6c;
+      --ln: #f0dcc4;
+      --soft: #fff0dc;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1712;
+        --card: #2a231b;
+        --tx: #f6ebdd;
+        --mu: #b5a592;
+        --ln: #403628;
+        --soft: #352b20;
+      }
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
       padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--tx);
+      font-family: system-ui, "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
     }
 
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 8%, rgba(168, 85, 247, 0.12), transparent 34%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.65;
       display: flex;
-      flex-direction: column;
+      justify-content: center;
     }
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(5, 8, 17, 0.9);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header-inner {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 0.78rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-weight: 800;
-      font-size: 1.12rem;
-    }
-
-    .brand-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-3));
-      color: #051121;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 0.92rem;
-    }
-
-    .main-menu {
-      display: flex;
-      align-items: center;
-      gap: 0.32rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 0.25rem;
-      border-radius: 12px;
-      flex-wrap: wrap;
-    }
-
-    .menu-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 9px;
-      padding: 0.4rem 0.78rem;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease;
-    }
-
-    .menu-btn:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .menu-btn.active {
-      background: linear-gradient(135deg, var(--accent), #0284c7);
-      color: #04101f;
-    }
-
-    .right-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .status-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.34rem 0.75rem;
-      font-size: 0.8rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.42rem;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-2);
-    }
-
-    .lang-group {
-      display: flex;
-      gap: 0.2rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 0.22rem;
-      border-radius: 10px;
-    }
-
-    .lang-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 7px;
-      padding: 0.28rem 0.54rem;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .lang-btn.active {
-      background: var(--accent-2);
-      color: #051b0e;
-    }
-
-    main {
-      flex: 1;
-      max-width: 1220px;
+    #app {
       width: 100%;
-      margin: 1.35rem auto 2.4rem;
-      padding: 0 1.25rem;
-      display: grid;
-      gap: 1.3rem;
+      max-width: 480px;
+      padding: 16px 14px 64px;
     }
 
-    .hero-banner {
-      background: linear-gradient(125deg, rgba(14, 24, 46, 0.95), rgba(20, 32, 58, 0.92));
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.3rem 1.45rem;
+    /* Non-blocking runtime error banner */
+    .runtime-err {
+      background: rgba(224, 49, 49, 0.14);
+      border: 1.5px solid var(--no);
+      color: var(--tx);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* Top 4-language switcher bar */
+    .langbar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .langbar button {
+      margin: 0;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1.5px solid var(--ln);
+      background: var(--card);
+      color: var(--tx);
+      cursor: pointer;
+    }
+
+    .langbar button.on {
+      background: var(--ac);
+      color: #ffffff;
+      border-color: var(--ac);
+    }
+
+    /* Game sub-navigation bar */
+    .hub-nav-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
-      box-shadow: var(--shadow);
-    }
-
-    .hero-banner h1 {
-      font-size: 1.32rem;
-      margin-bottom: 0.2rem;
-    }
-
-    .stats-row {
-      display: flex;
-      gap: 0.65rem;
-      flex-wrap: wrap;
-    }
-
-    .stat-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.52rem 0.88rem;
-      min-width: 105px;
-    }
-
-    .stat-box small {
-      display: block;
-      color: var(--muted);
-      font-size: 0.74rem;
-    }
-
-    .stat-box strong {
-      font-size: 0.98rem;
-      color: var(--accent);
-    }
-
-    .view-section {
-      display: none;
-      gap: 1.3rem;
-    }
-
-    .view-section.active {
-      display: grid;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
-      gap: 1.3rem;
-      align-items: start;
-    }
-
-    @media (max-width: 920px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      box-shadow: var(--shadow);
-      display: grid;
-      gap: 0.85rem;
+      background: var(--card);
+      border: 1px solid var(--ln);
+      border-radius: 18px;
+      padding: 16px;
+      margin: 10px 0;
     }
 
-    .card h2, .card h3 {
-      font-size: 1.1rem;
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--ac);
+      border: 1px solid var(--ln);
+      margin-bottom: 6px;
     }
 
-    .muted {
-      color: var(--muted);
-      font-size: 0.88rem;
+    .hub-title {
+      margin: 2px 0 4px;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.3;
     }
 
-    .row {
-      display: flex;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-      align-items: center;
+    .hub-card-title {
+      margin: 2px 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.35;
     }
 
-    input, select {
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--mu);
+      line-height: 1.5;
+    }
+
+    input[type=text],
+    textarea,
+    select {
       width: 100%;
+      padding: 11px 12px;
+      margin: 5px 0;
+      border-radius: 12px;
+      border: 1.5px solid var(--ln);
       background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.56rem 0.78rem;
-      font-size: 0.92rem;
+      color: var(--tx);
+      font-size: 15px;
       font-family: inherit;
     }
 
-    input:focus, select:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
+    textarea {
+      min-height: 66px;
+      resize: vertical;
     }
 
-    .btn {
-      background: var(--accent);
-      color: #051121;
-      border: none;
-      border-radius: 10px;
-      padding: 0.56rem 0.98rem;
-      font-size: 0.88rem;
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--ac);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 15px;
       font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.1s ease, filter 0.16s ease;
-    }
-
-    .btn:hover {
-      filter: brightness(1.08);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn.secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn.success {
-      background: var(--accent-2);
-      color: #051b0e;
-    }
-
-    .btn.small {
-      padding: 0.4rem 0.76rem;
-      font-size: 0.8rem;
-    }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.85rem;
-    }
-
-    .game-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
+      border: 0;
       border-radius: 13px;
-      padding: 0.92rem;
-      color: var(--text);
-      text-align: start;
+      padding: 12px 14px;
+      width: 100%;
+      margin: 5px 0;
       cursor: pointer;
+      background: var(--ac);
+      color: #ffffff;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.secondary,
+    button.opt {
+      background: var(--soft);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+    }
+
+    button.hub-play-btn {
+      margin-top: 12px;
+      margin-bottom: 0;
+      background: var(--soft);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    button.hub-play-btn:hover {
+      background: var(--ac);
+      color: #ffffff;
+      border-color: var(--ac);
+    }
+
+    button.btn-inline {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 11px;
+    }
+
+    button.btn-danger {
+      background: var(--no);
+      color: #ffffff;
+    }
+
+    button.btn-ok {
+      background: var(--ok);
+      color: #ffffff;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Would You Rather specific styles */
+    .mode-grid-3 {
       display: grid;
-      gap: 0.38rem;
-      transition: border-color 0.2s ease, transform 0.12s ease;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
     }
 
-    .game-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .game-card.selected {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 0 1px var(--accent-2);
-    }
-
-    .tag {
-      display: inline-block;
-      padding: 0.14rem 0.54rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      width: fit-content;
-    }
-
-    .tag.ok {
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--accent-2);
-      border-color: rgba(34, 197, 94, 0.35);
-    }
-
-    .clean-list {
-      list-style: none;
-      display: grid;
-      gap: 0.5rem;
-    }
-
-    .clean-list li {
+    .mode-grid-3 button {
+      margin: 0;
+      padding: 9px 6px;
+      font-size: 12px;
+      line-height: 1.3;
       background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.58rem 0.82rem;
-      font-size: 0.88rem;
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+    }
+
+    .mode-grid-3 button.active {
+      background: var(--ac);
+      color: #ffffff;
+      border-color: var(--ac);
+    }
+
+    .cat-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin: 8px 0;
+    }
+
+    .cat-strip button {
+      width: auto;
+      margin: 0;
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+      white-space: nowrap;
+    }
+
+    .cat-strip button.active {
+      background: var(--ac);
+      color: #ffffff;
+      border-color: var(--ac);
+    }
+
+    .meta-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.5rem;
       flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
     }
 
-    .chat-box {
+    .prompt {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.45;
+      margin: 6px 0 10px;
+    }
+
+    .notice {
+      font-size: 13px;
+      color: var(--mu);
       background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 0.75rem;
-      height: 210px;
-      overflow-y: auto;
-      display: grid;
-      gap: 0.45rem;
-      align-content: start;
+      border: 1px solid var(--ln);
+      border-radius: 12px;
+      padding: 8px 11px;
+      margin: 6px 0;
+      line-height: 1.45;
     }
 
-    .chat-line {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.45rem 0.7rem;
-      font-size: 0.85rem;
+    .notice.highlight {
+      border-color: var(--ac);
+      color: var(--tx);
+      font-weight: 600;
     }
 
-    .chat-line strong {
-      color: var(--accent);
-      margin-inline-end: 0.3rem;
-    }
-
-    .stage {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 1.15rem;
-      display: grid;
-      gap: 0.9rem;
-    }
-
-    .choice-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.8rem 1rem;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
+    button.opt-card {
+      background: var(--card);
+      color: var(--tx);
+      border: 2px solid var(--ln);
+      border-radius: 16px;
+      padding: 13px 14px;
       text-align: start;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 4px 0;
     }
 
-    .choice-btn:hover {
-      border-color: var(--accent);
+    button.opt-card:hover:not(:disabled) {
+      border-color: var(--ac);
     }
 
-    .bar-track {
-      height: 12px;
-      background: var(--surface);
+    button.opt-card.picked {
+      border-color: var(--ac);
+      background: var(--soft);
+    }
+
+    button.opt-card.matched {
+      border-color: var(--ok);
+      background: var(--ok);
+      color: #ffffff;
+    }
+
+    button.opt-card.picked-reveal {
+      border-color: var(--ac);
+      background: var(--ac);
+      color: #ffffff;
+    }
+
+    .opt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .opt-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ac);
+    }
+
+    .opt-pct {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--mu);
+      direction: ltr;
+    }
+
+    button.opt-card.matched .opt-tag,
+    button.opt-card.matched .opt-pct,
+    button.opt-card.picked-reveal .opt-tag,
+    button.opt-card.picked-reveal .opt-pct {
+      color: #ffffff;
+    }
+
+    .opt-body {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.45;
+      width: 100%;
+    }
+
+    .pct-track {
+      width: 100%;
+      height: 7px;
       border-radius: 999px;
+      background: var(--ln);
       overflow: hidden;
-      border: 1px solid var(--border);
     }
 
-    .bar-fill {
+    .pct-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      background: var(--ac);
       transition: width 0.25s ease;
     }
 
-    .pad-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.7rem;
-      max-width: 360px;
-      margin: 0 auto;
-      width: 100%;
+    button.opt-card.matched .pct-track,
+    button.opt-card.picked-reveal .pct-track {
+      background: rgba(255, 255, 255, 0.32);
     }
 
-    .pad-btn {
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
+    button.opt-card.matched .pct-fill,
+    button.opt-card.picked-reveal .pct-fill {
+      background: #ffffff;
+    }
+
+    .or-divider {
+      text-align: center;
+      font-size: 12px;
       font-weight: 800;
-      font-size: 1rem;
+      color: var(--ac);
+      background: var(--soft);
+      border: 1px solid var(--ln);
+      border-radius: 999px;
+      padding: 2px 12px;
+      margin: 2px auto;
+      width: fit-content;
+    }
+
+    .reaction-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .reaction-bar button {
+      margin: 0;
+      padding: 7px 6px;
+      font-size: 16px;
+      background: var(--bg);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.9fr;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .action-row button {
+      margin: 0;
+      padding: 10px 8px;
+      font-size: 12px;
+    }
+
+    .room-code-big {
+      text-align: center;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      color: var(--ac);
+      direction: ltr;
+      padding: 6px 0;
       cursor: pointer;
     }
 
-    .pad-btn.lit {
-      background: var(--accent);
-      color: #051121;
+    .row-flex {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 6px 0;
     }
 
-    canvas {
+    .row-flex > .grow {
+      flex: 1 1 130px;
+    }
+
+    /* Brain Quiz specific styles */
+    .quiz-opt {
+      background: var(--card);
+      color: var(--tx);
+      border: 2px solid var(--ln);
+      text-align: start;
+      font-size: 16px;
+      padding: 13px 14px;
+    }
+
+    .quiz-opt.sel {
+      border-color: var(--ac);
+      background: var(--soft);
+    }
+
+    .quiz-opt.ok {
+      background: var(--ok);
+      color: #ffffff;
+      border-color: var(--ok);
+    }
+
+    .quiz-opt.no {
+      background: var(--no);
+      color: #ffffff;
+      border-color: var(--no);
+    }
+
+    .quiz-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .quiz-bar {
+      height: 10px;
+      background: var(--ln);
+      border-radius: 9px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .quiz-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--ac);
+    }
+
+    .quiz-q {
+      font-size: 20px;
+      line-height: 1.6;
+      margin: 10px 0 14px;
+      font-weight: 700;
+    }
+
+    .quiz-t {
+      text-align: center;
+      color: var(--mu);
+      font-size: 14px;
+      margin: 4px 0;
+    }
+
+    .quiz-pn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      margin: 4px 0;
+      font-weight: 600;
+    }
+
+    .quiz-bd {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      margin: 4px 0;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      font-weight: 700;
+    }
+
+    .quiz-bd.me {
+      border: 2px solid var(--ac);
+    }
+
+    .quiz-bd i {
+      font-style: normal;
+      color: var(--ok);
+      font-size: 13px;
+    }
+
+    /* Custom Studio Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(28, 23, 18, 0.65);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-y: auto;
+      padding: 18px 14px 48px;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      color: var(--tx);
+      border: 2px solid var(--ac);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+    }
+
+    .saved-item {
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      padding: 11px;
+      margin: 8px 0;
+    }
+
+    .toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      background: var(--tx);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 8px 0;
+      cursor: pointer;
+    }
+
+    .chk-label input {
+      width: auto;
+      accent-color: var(--ac);
+    }
+
+    .env-line {
+      font-size: 12px;
+      color: var(--mu);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .env-line .ok-txt {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .env-line .warn-txt {
+      color: var(--no);
+      font-weight: 700;
+    }
+
+    /* Arcade Runner embedded styles */
+    .runner-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .runner-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      border-radius: 13px;
+      padding: 8px 10px;
+    }
+
+    .runner-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .runner-pill {
+      background: var(--card);
+      border: 1px solid var(--ln);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      direction: ltr;
+    }
+
+    .runner-pill .lbl {
+      color: var(--mu);
+      font-weight: 700;
+    }
+
+    .runner-pill.coins-pill strong {
+      color: #d97706;
+    }
+
+    .runner-pill.fps-pill strong {
+      color: var(--ok);
+    }
+
+    .runner-pill.key-pill strong {
+      color: var(--ac);
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .runner-meters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .runner-meter {
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .runner-meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--mu);
+    }
+
+    .runner-meter-head strong {
+      color: var(--tx);
+      direction: ltr;
+    }
+
+    .runner-track {
+      height: 7px;
+      width: 100%;
+      background: var(--ln);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .runner-fill-dash {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f59e0b, #facc15);
+      transition: width 0.05s linear;
+    }
+
+    .runner-fill-slow {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #0284c7, #a855f7);
+      transition: width 0.05s linear;
+    }
+
+    .runner-stage {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      background-color: #0b1020;
+      border: 2px solid var(--ln);
+      border-radius: 16px;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .runner-stage canvas {
       display: block;
       width: 100%;
-      max-width: 720px;
-      margin: 0 auto;
-      background: #050912;
-      border: 1px solid var(--border);
+      height: 100%;
+    }
+
+    .runner-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.86);
+      color: #f3f6fc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      gap: 8px;
+      z-index: 5;
+      overflow-y: auto;
+    }
+
+    .runner-overlay h3 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .runner-overlay p {
+      margin: 0;
+      font-size: 12px;
+      color: #cbd5e1;
+      max-width: 390px;
+      line-height: 1.4;
+    }
+
+    .runner-guide {
+      width: 100%;
+      max-width: 420px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      text-align: start;
+    }
+
+    .runner-guide-box {
+      background: rgba(23, 32, 51, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .runner-guide-box div:first-child {
+      font-size: 11px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .runner-guide-box div:last-child {
+      font-size: 10px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-top: 2px;
+    }
+
+    .runner-touch-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .runner-touch-row button {
+      margin: 0;
+      padding: 10px 4px;
+      font-size: 12px;
+      background: var(--bg);
+      color: var(--tx);
+      border: 1.5px solid var(--ln);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
       touch-action: none;
     }
 
-    .simon-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.75rem;
-      max-width: 360px;
-      margin: 0 auto;
-      width: 100%;
+    .runner-touch-row button.active-ctrl {
+      background: var(--ac);
+      color: #ffffff;
+      border-color: var(--ac);
     }
 
-    .color-pad {
-      aspect-ratio: 1 / 0.85;
-      border-radius: 12px;
-      border: none;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-      color: #fff;
+    .runner-touch-row button small {
+      font-size: 10px;
+      color: var(--mu);
     }
 
-    .color-pad[data-c="0"] { background: #16a34a; }
-    .color-pad[data-c="1"] { background: #dc2626; }
-    .color-pad[data-c="2"] { background: #eab308; color: #141414; }
-    .color-pad[data-c="3"] { background: #2563eb; }
-    .color-pad.flash { filter: brightness(1.55); transform: scale(1.03); }
+    .runner-touch-row button.active-ctrl small {
+      color: #ffffff;
+    }
 
-    footer {
-      text-align: center;
-      padding: 1rem;
-      color: var(--muted);
-      font-size: 0.84rem;
-      border-top: 1px solid var(--border);
-      background: rgba(5, 8, 17, 0.88);
+    .runner-opts-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
     }
   </style>
+  <!-- Non-blocking PeerJS load so offline and immediate rendering always succeed -->
+  <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <span class="brand-badge">GH</span>
-        <span id="tBrand">ژۆرا یاریان</span>
-      </div>
-
-      <nav class="main-menu" aria-label="Main Menu">
-        <button class="menu-btn active" data-tab="hub" type="button" id="mHub">ژۆرا یاریان</button>
-        <button class="menu-btn" data-tab="games" type="button" id="mGames">لیستا یاریان</button>
-        <button class="menu-btn" data-tab="room" type="button" id="mRoom">یاریکەر و ژۆر</button>
-        <button class="menu-btn" data-tab="chat" type="button" id="mChat">چات</button>
-        <button class="menu-btn" data-tab="play" type="button" id="mPlay">شاشەیا یاریێ</button>
-      </nav>
-
-      <div class="right-controls">
-        <div class="status-pill">
-          <span class="dot"></span>
-          <span id="tRoomLbl">ژۆر:</span>
-          <strong id="headerRoomCode">ROOM-101</strong>
-        </div>
-
-        <div class="lang-group" role="group" aria-label="Language">
-          <button class="lang-btn active" data-lang="ku_ba" type="button">بادینی</button>
-          <button class="lang-btn" data-lang="ku_so" type="button">سۆرانی</button>
-          <button class="lang-btn" data-lang="ar" type="button">العربية</button>
-          <button class="lang-btn" data-lang="en" type="button">EN</button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <div class="hero-banner">
-      <div>
-        <h1 id="tHeroTitle">ژۆرا یاریان — سەنتەرێ یاری و ژۆران</h1>
-        <p class="muted" id="tHeroSub">ب مێنیویا سەرەکی د ناڤبەرا یاریان، ژۆرێ، چاتێ و شاشەیا یاریێ دا بگەڕە.</p>
-      </div>
-      <div class="stats-row">
-        <div class="stat-box">
-          <small id="tStGames">یاریێن بەردەست</small>
-          <strong>5</strong>
-        </div>
-        <div class="stat-box">
-          <small id="tStPlayers">یاریکەر</small>
-          <strong id="statPlayersCount">1</strong>
-        </div>
-        <div class="stat-box">
-          <small id="tStSelected">یارییا هەلبژارتی</small>
-          <strong id="statSelectedGame">کێشە و هەلبژارتن</strong>
-        </div>
-      </div>
-    </div>
-
-    <section id="tab-hub" class="view-section active">
-      <div class="grid-2">
-        <div class="card">
-          <div class="row" style="justify-content: space-between;">
-            <h2 id="tHubQuickTitle">دەستپێکا بلەز</h2>
-            <button class="btn success small" id="quickLaunchBtn" type="button">دەستپێکرنا یاریێ</button>
-          </div>
-          <p class="muted" id="tHubQuickDesc">یاریێ هەلبژێرە، ناڤێ خۆ د ژۆرێ دا ڕێک بخە و ڕاستەوخۆ دەست ب یاریێ بکە.</p>
-
-          <div class="games-grid" id="hubGamesGrid"></div>
-        </div>
-
-        <div class="card">
-          <h2 id="tHubRoomCard">رەوشا ژۆرا نۆکە</h2>
-          <div class="row">
-            <input id="hubNameInput" type="text" value="یاریکەر ١" style="flex: 1; min-width: 160px;" />
-            <input id="hubCodeInput" type="text" value="ROOM-101" style="flex: 1; min-width: 140px;" />
-          </div>
-          <div class="row">
-            <button class="btn small" id="hubNewRoomBtn" type="button">ژۆرەکا نوی</button>
-            <button class="btn secondary small" id="hubAddPlayerBtn" type="button">+ یاریکەر</button>
-            <button class="btn secondary small" id="hubGoChatBtn" type="button">ڤەکرنا چاتێ</button>
-          </div>
-          <div class="muted" id="hubStatusMsg"></div>
-          <ul class="clean-list" id="hubPlayersList"></ul>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-games" class="view-section">
-      <div class="card">
-        <div class="row" style="justify-content: space-between;">
-          <h2 id="tGamesCatalogTitle">هەمی یاریێن ژۆرێ</h2>
-          <button class="btn success small" id="catalogPlayBtn" type="button">دەستپێکرنا یارییا هەلبژارتی</button>
-        </div>
-        <div class="games-grid" id="catalogGamesGrid"></div>
-      </div>
-    </section>
-
-    <section id="tab-room" class="view-section">
-      <div class="card">
-        <h2 id="tRoomManageTitle">رێکخستنا ژۆرێ و یاریکەران</h2>
-        <div class="row">
-          <div style="flex: 1; min-width: 180px;">
-            <label class="muted" for="roomNameField" id="tLblName">ناڤێ یاریکەری</label>
-            <input id="roomNameField" type="text" value="یاریکەر ١" />
-          </div>
-          <div style="flex: 1; min-width: 180px;">
-            <label class="muted" for="roomCodeField" id="tLblCode">کۆدێ ژۆرێ</label>
-            <input id="roomCodeField" type="text" value="ROOM-101" />
-          </div>
-        </div>
-        <div class="row">
-          <button class="btn" id="roomCreateBtn" type="button">چێکرنا ژۆرەکا نوی</button>
-          <button class="btn secondary" id="roomJoinBtn" type="button">چوونە ژۆرێ</button>
-          <button class="btn secondary" id="roomCopyBtn" type="button">کۆپیکرنا کۆدی</button>
-          <button class="btn secondary" id="roomAddBtn" type="button">+ زێدەکرنا یاریکەری</button>
-        </div>
-        <div class="muted" id="roomFeedback"></div>
-        <ul class="clean-list" id="roomPlayersUl"></ul>
-      </div>
-    </section>
-
-    <section id="tab-chat" class="view-section">
-      <div class="card">
-        <h2 id="tChatTabTitle">چاتا ژۆرێ</h2>
-        <div class="chat-box" id="chatBox"></div>
-        <form class="row" id="chatForm">
-          <input id="chatInput" type="text" placeholder="پەیامەکێ بنڤیسە..." style="flex: 1;" />
-          <button class="btn small" type="submit" id="tSendBtn">هنارتن</button>
-        </form>
-      </div>
-    </section>
-
-    <section id="tab-play" class="view-section">
-      <div class="card">
-        <div class="row" style="justify-content: space-between;">
-          <div>
-            <h2 id="playTitle">یاری</h2>
-            <p class="muted" id="playSub"></p>
-          </div>
-          <div class="row">
-            <strong id="playScore" style="color: var(--accent);"></strong>
-            <button class="btn secondary small" id="backToHubBtn" type="button">← ژۆرا یاریان</button>
-          </div>
-        </div>
-        <div class="stage" id="playStage"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <span id="tFooter">ژۆرا یاریان (Game Hub) — مێنیویا سەرەکی و شێوازێ نوی.</span>
-  </footer>
+  <div id="app"></div>
 
   <script>
     (function () {
-      const L = {
-        ku_ba: {
-          dir: "rtl",
-          brand: "ژۆرا یاریان",
-          mHub: "ژۆرا یاریان",
-          mGames: "لیستا یاریان",
-          mRoom: "یاریکەر و ژۆر",
-          mChat: "چات",
-          mPlay: "شاشەیا یاریێ",
-          roomLbl: "ژۆر:",
-          heroTitle: "ژۆرا یاریان — سەنتەرێ یاری و ژۆران",
-          heroSub: "ب مێنیویا سەرەکی د ناڤبەرا یاریان، ژۆرێ، چاتێ و شاشەیا یاریێ دا بگەڕە.",
-          stGames: "یاریێن بەردەست",
-          stPlayers: "یاریکەر",
-          stSelected: "یارییا هەلبژارتی",
-          hubQuickTitle: "دەستپێکا بلەز",
-          hubQuickDesc: "یاریێ هەلبژێرە، ناڤێ خۆ د ژۆرێ دا ڕێک بخە و ڕاستەوخۆ دەست ب یاریێ بکە.",
-          startBtn: "دەستپێکرنا یاریێ",
-          hubRoomCard: "رەوشا ژۆرا نۆکە",
-          newRoomBtn: "ژۆرەکا نوی",
-          addBtn: "+ یاریکەر",
-          goChatBtn: "ڤەکرنا چاتێ",
-          gamesCatalogTitle: "هەمی یاریێن ژۆرێ",
-          catalogPlayBtn: "دەستپێکرنا یارییا هەلبژارتی",
-          roomManageTitle: "رێکخستنا ژۆرێ و یاریکەران",
-          lblName: "ناڤێ یاریکەری",
-          lblCode: "کۆدێ ژۆرێ",
-          createBtn: "چێکرنا ژۆرەکا نوی",
-          joinBtn: "چوونە ژۆرێ",
-          copyBtn: "کۆپیکرنا کۆدی",
-          addFullBtn: "+ زێدەکرنا یاریکەری",
-          chatTabTitle: "چاتا ژۆرێ",
-          chatPh: "پەیامەکێ بنڤیسە...",
-          sendBtn: "هنارتن",
-          backHub: "← ژۆرا یاریان",
-          footer: "ژۆرا یاریان (Game Hub) — مێنیویا سەرەکی و شێوازێ نوی.",
-          hostTag: "سەرۆک",
-          playerTag: "یاریکەر",
-          copied: "کۆد هاتە کۆپیکرن: ",
-          joined: "د ژۆرێ دا یە: ",
-          scoreLbl: "خال: ",
-          games: {
-            choice: {
-              tag: "هەلبژارتن",
-              title: "کێشە و هەلبژارتن",
-              desc: "هەلبژاردنا د ناڤبەرا دوو بژاردان دا و بلندبوونا ڕێژەیێ.",
-              sub: "ئێک ژ دوو بژاردان هەلبژێرە دا ڕێژە بلند ببیت.",
-              next: "پرسیارا پاشتر",
-              items: [
-                { q: "تۆ پتر حەز دکەی؟", a: "گەشتەکا چیایان", b: "گەشتەکا کەنارێ دەریایێ" },
-                { q: "کامیان پتر ب دلێ تە یە؟", a: "یاریکرنا ب تەنێ", b: "یاریکرنا دگەل هەڤالان د ژۆرێ دا" }
-              ]
-            },
-            math: {
-              tag: "لۆژیک",
-              title: "بیرکاری و لۆژیک",
-              desc: "شیکرنا پرسیارێن بیرکاریێ و هژماران بۆ کۆمکرنا خالان.",
-              sub: "وەڵاما دروست هەلبژێرە دا +١٠ خالان ببەی.",
-              ok: "دروستە! +١٠ خال",
-              bad: "شاش بوو، هەوڵا دی بدە."
-            },
-            dodge: {
-  
+      "use strict";
+
+      /* =========================================================================
+         1. STORAGE KEYS, LANGUAGES & TRANSLATIONS
+         ========================================================================= */
+      var STORAGE_LANG = "gamehub_lang_v1";
+      var STORAGE_CUSTOM = "wyr_custom_v6";
+      var STORAGE_SPLITS = "wyr_splits_v6";
+      var STORAGE_NAME = "wyr_nick_v6";
+      var STORAGE_RUNNER_BEST = "arcade_runner_best_v1";
+      var STORAGE_RUNNER_COINS = "arcade_runner_coins_v1";
+      var STORAGE_RUNNER_SOUND = "arcade_runner_sound_v1";
+      var STORAGE_RUNNER_GFX = "arcade_runner_gfx_v1";
+
+      var WYR_PEER_PREFIX = "wyr-p2p-v6-";
+      var QUICK_MATCH_CODE = "quick01";
+      var QUIZ_PEER_PREFIX = "kuquiz-badini-";
+
+      var PEER_OPTS = {
+        debug: 1,
+        config: {
+          iceServers: [
+            { urls: "stun:stun.l.google.com:19302" },
+            { urls: "stun:stun1.l.google.com:19302" },
+            { urls: "stun:stun.relay.metered.ca:80" },
+            {
+              urls: "turn:openrelay.metered.ca:80",
+              username: "openrelayproject",
+              credential: "openrelayproject"
+            }
+          ]
+        }
+      };
+
+      var LANGS = [
+        ["en", "English"],
+        ["ku", "کوردی بەهدینی"],
+        ["ckb", "کوردی سۆرانی"],
+        ["ar", "العربية"]
+      ];
+
+      var CATEGORIES = [
+        { id: "all", en: "All", ku: "هەمی", ckb: "هەمووی", ar: "الكل" },
+        { id: "funny", en: "Funny", ku: "خۆش و پێکەنین", ckb: "خۆش و پێکەنین", ar: "مضحك" },
+        { i
