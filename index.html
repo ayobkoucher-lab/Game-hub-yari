@@ -17,7 +17,7 @@
       --ok: #22c55e;
       --wn: #f59e0b;
       --no: #e11d48;
-      --mu: #78685c;
+      --mu: #78685c; I'll
       --ln: #ecd8c4;
       --soft: #fff0e2;
       --stage: #090d16;
@@ -6785,971 +6785,424 @@
       }
     })();
   </script>
-<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Game Hub — Would You Rather, Brain Quiz &amp; Arcade Runner</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Game Hub — Brain Quiz Settings</title>
   <style>
-    /* Warm paper-and-ember design tokens with automatic dark-mode adaptation */
     :root {
       --bg: #fbf7f2;
-      --card: #fffdfb;
-      --tx: #1e1814;
-      --ac: #e85d1a;
-      --ok: #22c55e;
-      --wn: #f59e0b;
-      --no: #e11d48;
-      --mu: #78685c;
-      --ln: #ecd8c4;
-      --soft: #fff0e2;
-      --stage: #090d16;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #16110d;
-        --card: #221b15;
-        --tx: #f7ede2;
-        --mu: #b5a392;
-        --ln: #3a2f25;
-        --soft: #2e241b;
-      }
+      --card: #fffdf9;
+      --soft: #f6efe4;
+      --tx: #231f1a;
+      --muted: #6e6459;
+      --ac: #d95d1a;
+      --ac-soft: #fde8dc;
+      --ln: #e6dac8;
+      --ok: #1f8a4c;
+      --ok-soft: #e6f6ec;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background-color: var(--bg);
-      color: var(--tx);
-      font-family: system-ui, -apple-system, "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
     }
 
     body {
-      display: flex;
-      justify-content: center;
-    }
-
-    #app {
-      width: 100%;
-      max-width: 500px;
-      padding: 14px 14px 72px;
-    }
-
-    .runtime-err {
-      background: rgba(225, 29, 72, 0.14);
-      border: 1.5px solid var(--no);
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
       color: var(--tx);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 700;
+    }
+
+    .app-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .lang-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
       margin-bottom: 10px;
     }
 
-    /* Language Switcher & Global Utility Bar */
-    .langbar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .langbar button {
-      margin: 0;
-      padding: 8px 4px;
-      font-size: 12px;
-      font-weight: 700;
-      border-radius: 12px;
+    .lang-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
       border: 1.5px solid var(--ln);
       background: var(--card);
       color: var(--tx);
+      font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
     }
 
-    .langbar button.on {
+    .lang-btn.active {
       background: var(--ac);
-      color: #ffffff;
       border-color: var(--ac);
+      color: #ffffff;
     }
 
-    .top-utility-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+    .top-bar {
+      display: grid;
+      grid-template-columns: 1.2fr 1.4fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
-    .sound-pill-btn {
-      width: auto;
-      margin: 0;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 800;
-      border-radius: 999px;
+    .pill-btn {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--ln);
       background: var(--card);
       color: var(--tx);
-      border: 1.5px solid var(--ln);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .sound-pill-btn.sound-on {
-      border-color: var(--ok);
+    .pill-btn.sound-on {
+      border-color: #8fd1a8;
+      background: var(--ok-soft);
       color: var(--ok);
     }
 
-    .sound-pill-btn.sound-off {
-      color: var(--mu);
+    .pill-btn.shop-btn {
+      border-color: #f0c27b;
+      background: #fff6e5;
     }
 
-    .coin-chip-btn {
-      width: auto;
-      margin: 0;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      border-radius: 999px;
-      background: var(--soft);
-      color: var(--ac);
-      border: 1.5px solid var(--ac);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--ln);
-      border-radius: 18px;
-      padding: 15px;
-      margin: 10px 0;
-    }
-
-    /* Would You Rather Card Themes */
-    .card.wyr-theme-sunset {
-      background: linear-gradient(155deg, rgba(232, 93, 26, 0.14), var(--card) 62%);
-      border-color: var(--ac);
-    }
-
-    .card.wyr-theme-slate {
-      background: #18202c;
-      border-color: #334155;
-      color: #f1f5f9;
-    }
-
-    .card.wyr-theme-slate .subtitle,
-    .card.wyr-theme-slate .env-line,
-    .card.wyr-theme-slate .opt-pct {
-      color: #94a3b8;
-    }
-
-    .card.wyr-theme-slate .notice {
-      background: #0f172a;
-      border-color: #334155;
-      color: #e2e8f0;
-    }
-
-    .card.wyr-theme-mint {
-      background: linear-gradient(155deg, rgba(34, 197, 94, 0.14), var(--card) 62%);
-      border-color: #22c55e;
-    }
-
-    .pill {
+    .badge-tag {
       display: inline-block;
-      font-size: 11px;
+      background: var(--ac-soft);
+      color: var(--ac);
       font-weight: 800;
+      font-size: 11px;
       letter-spacing: 0.4px;
       padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--soft);
-      color: var(--ac);
-      border: 1px solid var(--ln);
-      margin-bottom: 6px;
-    }
-
-    .hub-head-flex {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 2px 0 4px;
-    }
-
-    .hub-title {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1.25;
-    }
-
-    .hub-card-title {
-      margin: 2px 0 6px;
-      font-size: 19px;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-
-    .subtitle {
-      margin: 0;
-      font-size: 13px;
-      color: var(--mu);
-      line-height: 1.5;
-    }
-
-    /* Profile XP Bar & Daily Challenge */
-    .profile-strip {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-      padding: 11px 12px;
-      border-radius: 14px;
-      background: var(--bg);
-      border: 1px solid var(--ln);
-    }
-
-    .profile-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .avatar-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      background: var(--card);
-      border: 2px solid var(--ln);
-    }
-
-    .avatar-badge.frame-gold {
-      border-color: #f59e0b;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
-    }
-
-    .avatar-badge.frame-fire {
-      border-color: #e85d1a;
-      box-shadow: 0 0 0 2px rgba(232, 93, 26, 0.28);
-    }
-
-    .avatar-badge.frame-diamond {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
-    }
-
-    .xp-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--ln);
-      overflow: hidden;
-    }
-
-    .xp-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--ac), var(--wn));
-      transition: width 0.3s ease;
-    }
-
-    .daily-card {
-      background: linear-gradient(135deg, var(--soft), var(--card));
-      border: 1.5px solid var(--ac);
-    }
-
-    .daily-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .hub-badges-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .hub-stat-badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--bg);
-      color: var(--tx);
-      border: 1px solid var(--ln);
-    }
-
-    .hub-nav-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    input[type=text],
-    textarea,
-    select {
-      width: 100%;
-      padding: 11px 12px;
-      margin: 5px 0;
-      border-radius: 12px;
-      border: 1.5px solid var(--ln);
-      background: var(--bg);
-      color: var(--tx);
-      font-size: 15px;
-      font-family: inherit;
-    }
-
-    textarea {
-      min-height: 64px;
-      resize: vertical;
-    }
-
-    input[type=range] {
-      width: 100%;
-      accent-color: var(--ac);
-    }
-
-    button {
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      border: 0;
-      border-radius: 13px;
-      padding: 12px 14px;
-      width: 100%;
-      margin: 5px 0;
-      cursor: pointer;
-      background: var(--ac);
-      color: #ffffff;
-      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.985);
-    }
-
-    button:disabled {
-      opacity: 0.52;
-      cursor: not-allowed;
-    }
-
-    button.secondary,
-    button.opt {
-      background: var(--soft);
-      color: var(--tx);
-      border: 1.5px solid var(--ln);
-    }
-
-    button.hub-play-btn {
-      margin-top: 12px;
-      margin-bottom: 0;
-      background: var(--soft);
-      color: var(--tx);
-      border: 1.5px solid var(--ln);
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    button.hub-play-btn:hover {
-      background: var(--ac);
-      color: #ffffff;
-      border-color: var(--ac);
-    }
-
-    button.btn-inline {
-      width: auto;
-      margin: 0;
-      padding: 8px 12px;
-      font-size: 12px;
-      border-radius: 11px;
-    }
-
-    button.btn-danger {
-      background: var(--no);
-      color: #ffffff;
-    }
-
-    button.btn-ok {
-      background: var(--ok);
-      color: #0b1810;
-    }
-
-    .header-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    /* Would You Rather styles */
-    .mode-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .mode-grid-4 button {
-      margin: 0;
-      padding: 9px 6px;
-      font-size: 12px;
-      line-height: 1.3;
-      background: var(--bg);
-      color: var(--tx);
-      border: 1.5px solid var(--ln);
-    }
-
-    .mode-grid-4 button.active {
-      background: var(--ac);
-      color: #ffffff;
-      border-color: var(--ac);
-    }
-
-    .cat-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin: 8px 0;
-    }
-
-    .cat-strip button {
-      width: auto;
-      margin: 0;
-      padding: 7px 11px;
-      font-size: 12px;
-      border-radius: 999px;
-      background: var(--card);
-      color: var(--tx);
-      border: 1.5px solid var(--ln);
-      white-space: nowrap;
-    }
-
-    .cat-strip button.active {
-      background: var(--ac);
-      color: #ffffff;
-      border-color: var(--ac);
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+      border-radius: 8px;
       margin-bottom: 8px;
     }
 
-    .prompt {
-      font-size: 20px;
+    .page-title {
+      margin: 0 0 12px;
+      font-size: 22px;
       font-weight: 800;
-      line-height: 1.45;
-      margin: 6px 0 10px;
-    }
-
-    .notice {
-      font-size: 13px;
-      color: var(--mu);
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      border-radius: 12px;
-      padding: 8px 11px;
-      margin: 6px 0;
-      line-height: 1.45;
-    }
-
-    .notice.highlight {
-      border-color: var(--ac);
-      color: var(--tx);
-      font-weight: 600;
-    }
-
-    button.opt-card {
-      background: var(--card);
-      color: var(--tx);
-      border: 2px solid var(--ln);
-      border-radius: 16px;
-      padding: 13px 14px;
-      text-align: start;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin: 4px 0;
-    }
-
-    button.opt-card:hover:not(:disabled) {
-      border-color: var(--ac);
-    }
-
-    button.opt-card.picked {
-      border-color: var(--ac);
-      background: var(--soft);
-    }
-
-    button.opt-card.matched {
-      border-color: var(--ok);
-      background: var(--ok);
-      color: #09150d;
-    }
-
-    button.opt-card.picked-reveal {
-      border-color: var(--ac);
-      background: var(--ac);
-      color: #ffffff;
-    }
-
-    .opt-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      gap: 8px;
-    }
-
-    .opt-tag {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ac);
-    }
-
-    .opt-pct {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--mu);
-      direction: ltr;
-    }
-
-    button.opt-card.matched .opt-tag,
-    button.opt-card.matched .opt-pct,
-    button.opt-card.picked-reveal .opt-tag,
-    button.opt-card.picked-reveal .opt-pct {
-      color: inherit;
-    }
-
-    .opt-body {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.45;
-      width: 100%;
-    }
-
-    .pct-track {
-      width: 100%;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--ln);
-      overflow: hidden;
-    }
-
-    .pct-fill {
-      height: 100%;
-      background: var(--ac);
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes pctShiftPulse {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.022); }
-      100% { transform: scale(1); }
-    }
-
-    .opt-card.shift-bounce {
-      animation: pctShiftPulse 0.35s ease;
-    }
-
-    button.opt-card.matched .pct-track,
-    button.opt-card.picked-reveal .pct-track {
-      background: rgba(0, 0, 0, 0.18);
-    }
-
-    button.opt-card.matched .pct-fill {
-      background: #09150d;
-    }
-
-    button.opt-card.picked-reveal .pct-fill {
-      background: #ffffff;
-    }
-
-    .or-divider {
       text-align: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ac);
-      background: var(--soft);
-      border: 1px solid var(--ln);
-      border-radius: 999px;
-      padding: 2px 12px;
-      margin: 2px auto;
-      width: fit-content;
     }
 
-    .reaction-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .reaction-bar button {
-      margin: 0;
-      padding: 7px 6px;
-      font-size: 16px;
-      background: var(--bg);
-      color: var(--tx);
+    .panel {
+      background: var(--card);
       border: 1.5px solid var(--ln);
-    }
-
-    .action-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 0.9fr;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .action-row button {
-      margin: 0;
-      padding: 10px 8px;
-      font-size: 12px;
-    }
-
-    .room-code-big {
-      text-align: center;
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: 5px;
-      color: var(--ac);
-      direction: ltr;
-      padding: 6px 0;
-      cursor: pointer;
-    }
-
-    .row-flex {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin: 6px 0;
-    }
-
-    .row-flex > .grow {
-      flex: 1 1 120px;
-    }
-
-    /* Brain Quiz styles */
-    .quiz-opt {
-      background: var(--card);
-      color: var(--tx);
-      border: 2px solid var(--ln);
-      text-align: start;
-      font-size: 16px;
-      padding: 13px 14px;
-    }
-
-    .quiz-opt.sel {
-      border-color: var(--ac);
-      background: var(--soft);
-    }
-
-    .quiz-opt.ok {
-      background: var(--ok);
-      color: #09150d;
-      border-color: var(--ok);
-    }
-
-    .quiz-opt.no {
-      background: var(--no);
-      color: #ffffff;
-      border-color: var(--no);
-    }
-
-    .quiz-opt.hidden-5050 {
-      opacity: 0.24;
-      text-decoration: line-through;
-    }
-
-    .quiz-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin: 8px 0;
-    }
-
-    .quiz-bar {
-      height: 10px;
-      background: var(--ln);
-      border-radius: 9px;
-      overflow: hidden;
-      margin: 10px 0;
-    }
-
-    .quiz-fill {
-      height: 100%;
-      width: 100%;
-      background: var(--ac);
-      transition: width 0.2s linear, background-color 0.2s ease;
-    }
-
-    @keyframes urgentPulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-
-    .quiz-fill.urgent {
-      background: var(--wn);
-      animation: urgentPulse 0.55s infinite;
-    }
-
-    .streak-pill {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--soft);
-      color: var(--ac);
-      border: 1.5px solid var(--ac);
-    }
-
-    .lifeline-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin: 8px 0;
-    }
-
-    .lifeline-bar button {
-      margin: 0;
-      padding: 8px 10px;
-      font-size: 12px;
-      background: var(--soft);
-      color: var(--tx);
-      border: 1.5px solid var(--ac);
-    }
-
-    .quiz-q {
-      font-size: 20px;
-      line-height: 1.6;
-      margin: 10px 0 14px;
-      font-weight: 700;
-    }
-
-    .quiz-t {
-      text-align: center;
-      color: var(--mu);
-      font-size: 14px;
-      margin: 4px 0;
-    }
-
-    .quiz-pn {
-      padding: 7px 11px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      margin: 4px 0;
-      font-weight: 600;
-    }
-
-    .quiz-bd {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 11px;
-      border-radius: 10px;
-      margin: 4px 0;
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      font-weight: 700;
-    }
-
-    .quiz-bd.me {
-      border: 2px solid var(--ac);
-    }
-
-    .quiz-bd i {
-      font-style: normal;
-      color: var(--ok);
-      font-size: 13px;
-    }
-
-    /* Modals (Shop, Custom Studio, Result Card) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 9000;
-      background: rgba(22, 17, 13, 0.72);
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      overflow-y: auto;
-      padding: 18px 14px 48px;
-    }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      color: var(--tx);
-      border: 2px solid var(--ac);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
-    }
-
-    .saved-item {
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      border-radius: 14px;
-      padding: 11px;
-      margin: 8px 0;
-    }
-
-    .shop-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin: 8px 0;
-    }
-
-    .shop-item {
-      background: var(--bg);
-      border: 1.5px solid var(--ln);
-      border-radius: 14px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .shop-item.equipped {
-      border-color: var(--ok);
-      background: var(--soft);
-    }
-
-    .swatch-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      display: inline-block;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-
-    .share-card-box {
-      background: linear-gradient(135deg, var(--soft), var(--bg));
-      border: 2px dashed var(--ac);
       border-radius: 16px;
       padding: 14px;
-      text-align: center;
-      margin: 10px 0;
+      margin-bottom: 12px;
     }
 
-    .toast {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9999;
-      background: var(--tx);
-      color: var(--bg);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
+    .panel-label {
+      font-size: 15px;
       font-weight: 700;
-      max-width: 92vw;
-      text-align: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      color: var(--muted);
+      margin-bottom: 8px;
     }
 
-    .chk-label {
+    .text-input,
+    .select-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--ln);
+      background: var(--bg);
+      color: var(--tx);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .setting-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .setting-row:first-child {
+      margin-top: 0;
+    }
+
+    .setting-title {
+      font-size: 16px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .setting-control {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
       gap: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      margin: 8px 0;
+    }
+
+    .round-presets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .round-btn {
+      min-width: 38px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1.5px solid var(--ln);
+      background: var(--soft);
+      color: var(--tx);
+      font-weight: 800;
+      font-size: 13px;
       cursor: pointer;
     }
 
-    .chk-label input {
-      width: auto;
-      accent-color: var(--ac);
+    .round-btn.active {
+      background: var(--ac);
+      border-color: var(--ac);
+      color: #ffffff;
     }
 
-    .env-line {
-      font-size: 12px;
-      color: var(--mu);
-      margin-top: 6px;
-      line-height: 1.45;
-    }
-
-    .env-line .ok-txt {
-      color: var(--ok);
-      font-weight: 700;
-    }
-
-    .env-line .warn-txt {
-      color: var(--no);
-      font-weight: 700;
-    }
-
-    /* Arcade Runner styles */
-    .runner-wrap {
+    .round-custom-wrap {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .runner-hud {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
       gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .round-num-input {
+      width: 78px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1.5px solid var(--ln);
       background: var(--bg);
-      border: 1px solid var(--ln);
-      border-radius: 13px;
-      padding: 8px 10px;
-    }
-
-    .runner-stats {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .runner-pill {
-      background: var(--card);
-      border: 1px solid var(--ln);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 11px;
+      color: var(--tx);
       font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      di
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .time-select {
+      width: 130px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--ln);
+      background: var(--bg);
+      color: var(--tx);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--ac);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid #efc8a8;
+      background: var(--soft);
+      color: var(--tx);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--soft);
+      border: 1px dashed var(--ln);
+      font-size: 13px;
+      color: var(--muted);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="lang-bar">
+      <button type="button" class="lang-btn active" data-lang="en" data-dir="ltr">English</button>
+      <button type="button" class="lang-btn" data-lang="badini" data-dir="rtl">کوردی بەهدینی</button>
+      <button type="button" class="lang-btn" data-lang="sorani" data-dir="rtl">کوردی سۆرانی</button>
+      <button type="button" class="lang-btn" data-lang="ar" data-dir="rtl">العربية</button>
+    </div>
+
+    <div class="top-bar">
+      <button type="button" class="pill-btn sound-on" id="soundBtn">Sound: ON</button>
+      <button type="button" class="pill-btn shop-btn" id="shopBtn">🪙 8 · 🛍️ Coin Shop</button>
+      <button type="button" class="pill-btn" id="hubBtn">← Game Hub</button>
+    </div>
+
+    <div class="badge-tag">TRIVIA, MATH &amp; LOGIC</div>
+    <h1 class="page-title">⚙️ Settings</h1>
+
+    <div class="panel">
+      <div class="panel-label">Players (1/1)</div>
+      <input type="text" class="text-input" id="playerName" value="Ayob" />
+    </div>
+
+    <div class="panel">
+      <div class="setting-row">
+        <div class="setting-title">Topic Category</div>
+        <div class="setting-control">
+          <select class="select-input" id="topicCategory">
+            <option value="all" selected>All Categories</option>
+            <option value="trivia">Trivia</option>
+            <option value="math">Math</option>
+            <option value="logic">Logic</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-title">Round Length</div>
+        <div class="setting-control">
+          <div class="round-presets" id="roundPresets">
+            <button type="button" class="round-btn" data-rounds="5">5</button>
+            <button type="button" class="round-btn" data-rounds="10">10</button>
+            <button type="button" class="round-btn active" data-rounds="20">20</button>
+            <button type="button" class="round-btn" data-rounds="50">50</button>
+            <button type="button" class="round-btn" data-rounds="100">100</button>
+          </div>
+          <div class="round-custom-wrap">
+            <span>Custom (max 100):</span>
+            <input
+              type="number"
+              id="roundLengthInput"
+              class="round-num-input"
+              min="1"
+              max="100"
+              value="20"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-title">Time per question</div>
+        <div class="setting-control">
+          <select class="time-select" id="timePerQuestion">
+            <option value="15">15 sec</option>
+            <option value="25">25 sec</option>
+            <option value="35">35 sec</option>
+            <option value="45" selected>45 sec</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" id="startBtn">Start ▶</button>
+    <button type="button" class="btn-secondary" id="backBtn">Back</button>
+
+    <div class="status-box" id="statusBox"></div>
+  </div>
+
+  <script>
+    const MAX_ROUNDS = 100;
+    const MIN_ROUNDS = 1;
+
+    const roundInput = document.getElementById("roundLengthInput");
+    const presetButtons = Array.from(document.querySelectorAll(".round-btn"));
+    const statusBox = document.getElementById("statusBox");
+
+    let selectedRounds = 20;
+    let soundEnabled = true;
+
+    function clampRounds(value) {
+      const parsed = parseInt(value, 10);
+      if (Number.isNaN(parsed)) return MIN_ROUNDS;
+      return Math.min(Math.max(parsed, MIN_ROUNDS), MAX_ROUNDS);
+    }
+
+    function syncRoundUI(value) {
+      selectedRounds = clampRounds(value);
+      roundInput.value = selectedRounds;
+
+      presetButtons.forEach((btn) => {
+        const btnRounds = parseInt(btn.dataset.rounds, 10);
+        btn.classList.toggle("active", btnRounds === selectedRounds);
+      });
+    }
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        syncRoundUI(btn.dataset.rounds);
+      });
+    });
+
+    roundInput.addEventListener("input", () => {
+      if (roundInput.value === "") return;
+      syncRoundUI(roundInput.value);
+    });
+
+    roundInput.addEventListener("blur", () => {
+      syncRoundUI(roundInput.value);
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.documentElement.dir = btn.dataset.dir;
+      });
+    });
+
+    const soundBtn = document.getElementById("soundBtn");
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
+      soundBtn.classList.toggle("sound-on", soundEnabled);
+    });
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      const rounds = syncRoundUI(roundInput.value);
+      const player = document.getElementById("playerName").value.trim() || "Player 1";
+      const category = document.getElementById("topicCategory").value;
+      const seconds = document.getElementById("timePerQuestion").value;
+
+      statusBox.style.display = "block";
+      statusBox.textContent =
+        `Starting Brain Quiz for ${player} — Category: ${category}, Rounds: ${rounds}/${MAX_ROUNDS}, Timer: ${seconds}s.`;
+    });
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      statusBox.style.display = "block";
+      statusBox.textContent = "Returned to previous screen.";
+    });
+
+    document.getElementById("hubBtn").addEventListener("click", () => {
+      statusBox.style.display = "block";
+      statusBox.textContent = "Returned to Game Hub.";
+    });
+
+    document.getElementById("shopBtn").addEventListener("click", () => {
+      statusBox.style.display = "block";
+      statusBox.textContent = "Coin Shop opened.";
+    });                                                           </html>
 </body>
 </html>
