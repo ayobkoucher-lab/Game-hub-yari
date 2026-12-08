@@ -1,10 +1,4 @@
-import os
-
-print("CWD:", os.getcwd())
-print("Files in CWD:", os.listdir("."))
-
-# Write a clean, ready-to-use HTML website file directly in the workspace
-html_content = """<!DOCTYPE html>
+full_html = """<!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -12,15 +6,19 @@ html_content = """<!DOCTYPE html>
   <title>ژۆرا یاریان — Game Hub</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #1c2947;
+      --bg: #080d1a;
+      --surface: #10192e;
+      --surface-2: #182542;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #22c55e;
-      --border: #28385c;
+      --accent-3: #a855f7;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #25375e;
       --radius: 14px;
+      --shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.6);
     }
 
     * {
@@ -31,24 +29,27 @@ html_content = """<!DOCTYPE html>
 
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #182644 0%, var(--bg) 58%);
+      background: radial-gradient(circle at top, #18274a 0%, var(--bg) 58%);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.6;
+      line-height: 1.65;
+      display: flex;
+      flex-direction: column;
     }
 
     header {
-      background: rgba(11, 17, 32, 0.92);
-      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
+      background: rgba(8, 13, 26, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
 
-    .nav-inner {
-      max-width: 1080px;
+    .header-inner {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 0.9rem 1.25rem;
+      padding: 0.85rem 1.25rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -59,53 +60,82 @@ html_content = """<!DOCTYPE html>
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.65rem;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
     }
 
-    .brand-icon {
-      width: 34px;
-      height: 34px;
+    .brand-badge {
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #061322;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+      color: #061224;
       display: grid;
       place-items: center;
       font-weight: 900;
+      font-size: 0.95rem;
     }
 
-    .lang-switch {
+    .top-bar {
       display: flex;
-      gap: 0.3rem;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .room-pill {
       background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
+
+    .lang-group {
+      display: flex;
+      gap: 0.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
       padding: 0.25rem;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      flex-wrap: wrap;
     }
 
     .lang-btn {
       background: transparent;
       color: var(--muted);
       border: none;
-      padding: 0.35rem 0.65rem;
       border-radius: 7px;
-      font-size: 0.8rem;
+      padding: 0.32rem 0.6rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .lang-btn.active {
       background: var(--accent);
-      color: #061322;
+      color: #061224;
     }
 
     main {
-      max-width: 1080px;
-      margin: 1.5rem auto 2.5rem;
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 1.4rem auto 2.5rem;
       padding: 0 1.25rem;
       display: grid;
-      gap: 1.4rem;
+      gap: 1.35rem;
     }
 
     .screen {
@@ -117,48 +147,36 @@ html_content = """<!DOCTYPE html>
       display: grid;
     }
 
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .lobby-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1.3rem;
+      box-shadow: var(--shadow);
       display: grid;
       gap: 0.85rem;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 1.25rem;
-      align-items: start;
-    }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.85rem;
-    }
-
-    .game-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.95rem;
-      color: var(--text);
-      text-align: start;
-      cursor: pointer;
-      display: grid;
-      gap: 0.4rem;
-    }
-
-    .game-card.selected {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 0 1px var(--accent-2);
+    .card h1, .card h2, .card h3 {
+      font-size: 1.15rem;
     }
 
     .muted {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .row {
@@ -168,25 +186,40 @@ html_content = """<!DOCTYPE html>
       align-items: center;
     }
 
-    input {
+    input, select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 0.6rem 0.8rem;
+      border-radius: 10px;
+      padding: 0.58rem 0.8rem;
       font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
     }
 
     .btn {
       background: var(--accent);
-      color: #061322;
+      color: #061224;
       border: none;
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 0.58rem 1rem;
-      font-weight: 700;
       font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
+      transition: transform 0.1s ease, filter 0.2s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
     }
 
     .btn.secondary {
@@ -205,6 +238,106 @@ html_content = """<!DOCTYPE html>
       font-size: 0.82rem;
     }
 
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .game-pick {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+      color: var(--text);
+      text-align: start;
+      cursor: pointer;
+      display: grid;
+      gap: 0.35rem;
+      transition: border-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .game-pick:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .game-pick.selected {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 1px var(--accent-2);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      width: fit-content;
+    }
+
+    .tag.ok {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent-2);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .clean-list {
+      list-style: none;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .clean-list li {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .chat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      height: 190px;
+      overflow-y: auto;
+      display: grid;
+      gap: 0.45rem;
+      align-content: start;
+    }
+
+    .chat-line {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.68rem;
+      font-size: 0.85rem;
+    }
+
+    .chat-line strong {
+      color: var(--accent);
+      margin-inline-end: 0.3rem;
+    }
+
+    .stage {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      display: grid;
+      gap: 0.9rem;
+    }
+
     .choice-btn {
       background: var(--surface-2);
       color: var(--text);
@@ -212,13 +345,18 @@ html_content = """<!DOCTYPE html>
       border-radius: 10px;
       padding: 0.8rem 1rem;
       font-weight: 700;
+      font-size: 0.92rem;
       cursor: pointer;
       text-align: start;
     }
 
+    .choice-btn:hover {
+      border-color: var(--accent);
+    }
+
     .bar-track {
-      height: 11px;
-      background: var(--bg);
+      height: 12px;
+      background: var(--surface);
       border-radius: 999px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -243,7 +381,7 @@ html_content = """<!DOCTYPE html>
       aspect-ratio: 1 / 1;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--muted);
       font-weight: 800;
       font-size: 1rem;
@@ -252,35 +390,72 @@ html_content = """<!DOCTYPE html>
 
     .pad-btn.lit {
       background: var(--accent);
-      color: #061322;
+      color: #061224;
     }
 
-    ul.clean-list {
-      list-style: none;
-      display: grid;
-      gap: 0.45rem;
-    }
-
-    ul.clean-list li {
-      background: var(--bg);
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: #060a14;
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 0.55rem 0.8rem;
-      font-size: 0.88rem;
+      border-radius: 10px;
+      touch-action: none;
+    }
+
+    .simon-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      max-width: 360px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .color-pad {
+      aspect-ratio: 1 / 0.85;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .color-pad[data-c="0"] { background: #16a34a; }
+    .color-pad[data-c="1"] { background: #dc2626; }
+    .color-pad[data-c="2"] { background: #eab308; color: #141414; }
+    .color-pad[data-c="3"] { background: #2563eb; }
+    .color-pad.flash { filter: brightness(1.55); transform: scale(1.03); }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      color: var(--muted);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--border);
+      background: rgba(8, 13, 26, 0.85);
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="nav-inner">
+    <div class="header-inner">
       <div class="brand">
-        <span class="brand-icon">GH</span>
+        <span class="brand-badge">GH</span>
         <span id="tBrand">ژۆرا یاریان</span>
       </div>
 
-      <div class="row">
-        <button class="btn small secondary" id="backBtn" style="display: none;" type="button">← ژۆر</button>
-        <div class="lang-switch">
+      <div class="room-pill">
+        <span class="live-dot"></span>
+        <span id="tRoomLbl">ژۆر:</span>
+        <strong id="roomBadge">ROOM-101</strong>
+      </div>
+
+      <div class="top-bar">
+        <button class="btn small secondary" id="backToRoomBtn" style="display: none;" type="button">← ژۆرا یاریان</button>
+        <div class="lang-group" role="group" aria-label="Language">
           <button class="lang-btn active" data-lang="ku_ba" type="button">بادینی</button>
           <button class="lang-btn" data-lang="ku_so" type="button">سۆرانی</button>
           <button class="lang-btn" data-lang="ar" type="button">العربية</button>
@@ -291,58 +466,79 @@ html_content = """<!DOCTYPE html>
   </header>
 
   <main>
+    <!-- ROOM / MAIN SCREEN -->
     <section id="roomScreen" class="screen active">
-      <div class="grid-2">
-        <div class="card">
-          <h1 id="tRoomTitle">ژۆرا یاریان</h1>
-          <p class="muted" id="tRoomSub">ژۆرەکێ چێکە، ناڤێ خۆ بنڤیسە و یاریەکا هەلبژارتی دەست پێ بکە.</p>
+      <div class="lobby-grid">
+        <div style="display: grid; gap: 1.35rem;">
+          <div class="card">
+            <h1 id="tRoomTitle">ژۆرا یاریان و یاریێن ڕاستەوخۆ</h1>
+            <p class="muted" id="tRoomSub">ناڤێ خۆ بنڤیسە، ژۆرەکێ چێکە یان پشکدار بە، چاتێ بکە و یاریەکا هەلبژارتی د شاشەیەکا دی دا دەست پێ بکە.</p>
 
-          <div>
-            <label class="muted" for="nameInput" id="tLblName">ناڤێ یاریکەری</label>
-            <input id="nameInput" type="text" value="یاریکەر ١" />
+            <div class="row">
+              <div style="flex: 1; min-width: 170px;">
+                <label class="muted" for="nameInput" id="tLblName">ناڤێ یاریکەری</label>
+                <input id="nameInput" type="text" value="یاریکەر ١" />
+              </div>
+              <div style="flex: 1; min-width: 170px;">
+                <label class="muted" for="codeInput" id="tLblCode">کۆدێ ژۆرێ</label>
+                <input id="codeInput" type="text" value="ROOM-101" />
+              </div>
+            </div>
+
+            <div class="row">
+              <button class="btn" id="createRoomBtn" type="button">چێکرنا ژۆرەکا نوی</button>
+              <button class="btn secondary" id="joinRoomBtn" type="button">چوونە ژۆرێ</button>
+              <button class="btn secondary" id="copyRoomBtn" type="button">کۆپیکرنا کۆدی</button>
+              <button class="btn secondary" id="addBuddyBtn" type="button">+ زێدەکرنا یاریکەری</button>
+            </div>
+            <div class="muted" id="roomStatus"></div>
+
+            <ul class="clean-list" id="playersList"></ul>
           </div>
 
-          <div>
-            <label class="muted" for="codeInput" id="tLblCode">کۆدێ ژۆرێ</label>
-            <input id="codeInput" type="text" value="ROOM-202" />
-          </div>
+          <div class="card">
+            <div class="row" style="justify-content: space-between;">
+              <h2 id="tPickGame">هەلبژارتنا یاریێ</h2>
+              <button class="btn success small" id="startGameBtn" type="button">دەستپێکرنا یاریێ</button>
+            </div>
 
-          <div class="row">
-            <button class="btn" id="newRoomBtn" type="button">چێکرنا ژۆرا نوی</button>
-            <button class="btn secondary" id="addPlayerBtn" type="button">+ زێدەکرنا یاریکەری</button>
-          </div>
-          <div class="muted" id="roomInfo"></div>
+            <div class="games-grid">
+              <button class="game-pick selected" data-game="choice" type="button">
+                <span class="tag" id="tTag1">هەلبژارتن</span>
+                <strong id="tG1">کێشە و هەلبژارتن</strong>
+                <span class="muted" id="tG1d">هەلبژاردنا د ناڤبەرا دوو بژاردان دا و بلندبوونا ڕێژەیێ.</span>
+              </button>
 
-          <ul class="clean-list" id="playerList"></ul>
+              <button class="game-pick" data-game="math" type="button">
+                <span class="tag" id="tTag2">لۆژیک</span>
+                <strong id="tG2">بیرکاری و لۆژیک</strong>
+                <span class="muted" id="tG2d">شیکرنا پرسیارێن بیرکاریێ و هژماران بۆ کۆمکرنا خالان.</span>
+              </button>
+
+              <button class="game-pick" data-game="dodge" type="button">
+                <span class="tag" id="tTag3">خێرایی</span>
+                <strong id="tG3">خۆپاراستنا نیۆن</strong>
+                <span class="muted" id="tG3d">بزڤڕە چەپ و ڕاست و خۆ ژ تۆپێن سۆر بپارێزە.</span>
+              </button>
+
+              <button class="game-pick" data-game="sequence" type="button">
+                <span class="tag" id="tTag4">بیرەوەری</span>
+                <strong id="tG4">ڕێزا ڕەنگان</strong>
+                <span class="muted" id="tG4d">تەماشەی ڕەنگان بکە و ب هەمان ڕێز دووبارە بکە.</span>
+              </button>
+
+              <button class="game-pick" data-game="tap" type="button">
+                <span class="tag" id="tTag5">لێدان</span>
+                <strong id="tG5">لێدانا نیشانەیان</strong>
+                <span class="muted" id="tG5d">ل نیشانەیا ڕۆهن بدە ب زووترین دەم.</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="card">
-          <div class="row" style="justify-content: space-between;">
-            <h2 id="tPickTitle">هەلبژارتنا یاریێ</h2>
-            <button class="btn success small" id="launchGameBtn" type="button">دەست پێ بکە</button>
-          </div>
-
-          <div class="games-grid">
-            <button class="game-card selected" data-g="choice" type="button">
-              <strong id="tG1">کێشە و هەلبژارتن</strong>
-              <span class="muted" id="tG1d">هەلبژاردنا د ناڤبەرا دوو بژاردان دا ب ڕێژە.</span>
-            </button>
-
-            <button class="game-card" data-g="math" type="button">
-              <strong id="tG2">بیرکاری و لۆژیک</strong>
-              <span class="muted" id="tG2d">شیکرنا پرسیارێن بیرکاریێ و کۆمکرنا خالان.</span>
-            </button>
-
-            <button class="game-card" data-g="tap" type="button">
-              <strong id="tG3">لێدانا نیشانەیان</strong>
-              <span class="muted" id="tG3d">لێدانا نیشانەیا ڕۆهن ب خێرایی.</span>
-            </button>
-          </div>
-
-          <div style="margin-top: 0.4rem;">
-            <h3 id="tChatTitle">چاتا ژۆرێ</h3>
-          </div>
-          <ul class="clean-list" id="chatList"></ul>
+          <h2 id="tChatTitle">چاتا ژۆرێ</h2>
+          <div class="chat-box" id="chatBox"></div>
           <form class="row" id="chatForm">
             <input id="chatInput" type="text" placeholder="پەیامەکێ بنڤیسە..." style="flex: 1;" />
             <button class="btn small" type="submit" id="tSend">هنارتن</button>
@@ -351,321 +547,153 @@ html_content = """<!DOCTYPE html>
       </div>
     </section>
 
-    <section id="playScreen" class="screen">
+    <!-- GAME SCREEN -->
+    <section id="gameScreen" class="screen">
       <div class="card">
         <div class="row" style="justify-content: space-between;">
-          <h2 id="playTitle">یاری</h2>
-          <strong id="playScore"></strong>
+          <div>
+            <h2 id="activeTitle">یاری</h2>
+            <p class="muted" id="activeSub"></p>
+          </div>
+          <strong id="activeScore" style="color: var(--accent);"></strong>
         </div>
-        <div id="playArea" style="display: grid; gap: 0.85rem;"></div>
+        <div class="stage" id="gameStage"></div>
       </div>
     </section>
   </main>
 
+  <footer>
+    <span id="tFooter">ژۆرا یاریان (Game Hub) — فایلێ HTML یێ تەمام و ئامادە.</span>
+  </footer>
+
   <script>
     (function () {
-      const T = {
+      const LANGS = {
         ku_ba: {
           dir: "rtl",
           brand: "ژۆرا یاریان",
-          back: "← ژۆر",
-          roomTitle: "ژۆرا یاریان",
-          roomSub: "ژۆرەکێ چێکە، ناڤێ خۆ بنڤیسە و یاریەکا هەلبژارتی دەست پێ بکە.",
+          roomLbl: "ژۆر:",
+          back: "← ژۆرا یاریان",
+          roomTitle: "ژۆرا یاریان و یاریێن ڕاستەوخۆ",
+          roomSub: "ناڤێ خۆ بنڤیسە، ژۆرەکێ چێکە یان پشکدار بە، چاتێ بکە و یاریەکا هەلبژارتی د شاشەیەکا دی دا دەست پێ بکە.",
           lblName: "ناڤێ یاریکەری",
           lblCode: "کۆدێ ژۆرێ",
-          newRoom: "چێکرنا ژۆرا نوی",
-          addPlayer: "+ زێدەکرنا یاریکەری",
-          pickTitle: "هەلبژارتنا یاریێ",
-          launch: "دەست پێ بکە",
-          g1: "کێشە و هەلبژارتن",
-          g1d: "هەلبژاردنا د ناڤبەرا دوو بژاردان دا ب ڕێژە.",
-          g2: "بیرکاری و لۆژیک",
-          g2d: "شیکرنا پرسیارێن بیرکاریێ و کۆمکرنا خالان.",
-          g3: "لێدانا نیشانەیان",
-          g3d: "لێدانا نیشانەیا ڕۆهن ب خێرایی.",
+          createBtn: "چێکرنا ژۆرەکا نوی",
+          joinBtn: "چوونە ژۆرێ",
+          copyBtn: "کۆپیکرنا کۆدی",
+          addBuddy: "+ زێدەکرنا یاریکەری",
+          pickGame: "هەلبژارتنا یاریێ",
+          startGame: "دەستپێکرنا یاریێ",
           chatTitle: "چاتا ژۆرێ",
           chatPh: "پەیامەکێ بنڤیسە...",
           send: "هنارتن",
-          qChoice: "تۆ پتر حەز دکەی؟",
-          optA: "گەشتەکا چیایان",
-          optB: "گەشتەکا کەنارێ دەریایێ",
-          scoreLbl: "خال: "
+          footer: "ژۆرا یاریان (Game Hub) — فایلێ HTML یێ تەمام و ئامادە.",
+          hostBadge: "سەرۆک",
+          playerBadge: "یاریکەر",
+          copied: "کۆد هاتە کۆپیکرن: ",
+          joined: "د ژۆرێ دا یە: ",
+          scorePrefix: "خال: ",
+          games: {
+            choice: {
+              tag: "هەلبژارتن",
+              title: "کێشە و هەلبژارتن",
+              desc: "هەلبژاردنا د ناڤبەرا دوو بژاردان دا و بلندبوونا ڕێژەیێ.",
+              sub: "ئێک ژ دوو بژاردان هەلبژێرە دا ڕێژە بلند ببیت.",
+              next: "پرسیارا پاشتر",
+              items: [
+                { q: "تۆ پتر حەز دکەی؟", a: "گەشتەکا چیایان", b: "گەشتەکا کەنارێ دەریایێ" },
+                { q: "کامیان پتر ب دلێ تە یە؟", a: "یاریکرنا ب تەنێ", b: "یاریکرنا دگەل هەڤالان د ژۆرێ دا" }
+              ]
+            },
+            math: {
+              tag: "لۆژیک",
+              title: "بیرکاری و لۆژیک",
+              desc: "شیکرنا پرسیارێن بیرکاریێ و هژماران بۆ کۆمکرنا خالان.",
+              sub: "وەڵاما دروست هەلبژێرە دا +١٠ خالان ببەی.",
+              ok: "دروستە! +١٠ خال",
+              bad: "شاش بوو، هەوڵا دی بدە."
+            },
+            dodge: {
+              tag: "خێرایی",
+              title: "خۆپاراستنا نیۆن",
+              desc: "بزڤڕە چەپ و ڕاست و خۆ ژ تۆپێن سۆر بپارێزە.",
+              sub: "ب دوگمەیێن چەپ/ڕاست یان ماوسی/دەستی ببە چەپ و ڕاست.",
+              left: "← چەپ",
+              right: "ڕاست →",
+              restart: "ژ نوی دەست پێ بکە"
+            },
+            sequence: {
+              tag: "بیرەوەری",
+              title: "ڕێزا ڕەنگان",
+              desc: "تەماشەی ڕەنگان بکە و ب هەمان ڕێز دووبارە بکە.",
+              sub: "ڕەنگێن ڕۆهن بزانە و پاش دووبارە بکە.",
+              playSeq: "پیشاندانا ڕێزێ",
+              yourTurn: "دۆرێ تە یە!",
+              miss: "شاش بوو! ژ نوی دەست پێ بکە."
+            },
+            tap: {
+              tag: "لێدان",
+              title: "لێدانا نیشانەیان",
+              desc: "ل نیشانەیا ڕۆهن بدە ب زووترین دەم.",
+              sub: "ل نیشانەیا شین بدە دا +٥ خالان ببەی."
+            }
+          }
         },
         ku_so: {
           dir: "rtl",
           brand: "ژووری یارییەکان",
-          back: "← ژوور",
-          roomTitle: "ژووری یارییەکان",
-          roomSub: "ژوورێک دروست بکە، ناوت بنووسە و یارییەک دەست پێ بکە.",
+          roomLbl: "ژوور:",
+          back: "← ژووری یارییەکان",
+          roomTitle: "ژووری یارییەکان و یارییە ڕاستەوخۆکان",
+          roomSub: "ناوت بنووسە، ژوورێک دروست بکە یان بەشدار بە، چات بکە و یارییەک لە شاشەیەکی تر دەست پێ بکە.",
           lblName: "ناوی یاریزان",
           lblCode: "کۆدی ژوور",
-          newRoom: "دروستکردنی ژووری نوێ",
-          addPlayer: "+ زیادکردنی یاریزان",
-          pickTitle: "هەڵبژاردنی یاری",
-          launch: "دەست پێ بکە",
-          g1: "کامەیان هەڵدەبژێریت؟",
-          g1d: "هەڵبژاردن لە نێوان دوو بژاردە بە ڕێژەی دەنگ.",
-          g2: "بیرکاری و لۆژیک",
-          g2d: "شیکردنەوەی پرسیاری بیرکاری و کۆکردنەوەی خاڵ.",
-          g3: "لێدانی نیشانەکان",
-          g3d: "کلیککردن لە نیشانە ڕووناکەکان بە خێرایی.",
+          createBtn: "دروستکردنی ژووری نوێ",
+          joinBtn: "چوونە ژوور",
+          copyBtn: "کۆپیکردنی کۆد",
+          addBuddy: "+ زیادکردنی یاریزان",
+          pickGame: "هەڵبژاردنی یاری",
+          startGame: "دەستپێکردنی یاری",
           chatTitle: "چاتی ژوور",
           chatPh: "پەیامێک بنووسە...",
           send: "ناردن",
-          qChoice: "کامەیان هەڵدەبژێریت؟",
-          optA: "گەشتی شاخ و سروشت",
-          optB: "گەشتی کەنار دەریا",
-          scoreLbl: "خاڵ: "
-        },
-        ar: {
-          dir: "rtl",
-          brand: "غرفة الألعاب",
-          back: "← الغرفة",
-          roomTitle: "غرفة الألعاب",
-          roomSub: "أنشئ غرفة، اكتب اسمك، وابدأ اللعبة المختارة.",
-          lblName: "اسم اللاعب",
-          lblCode: "كود الغرفة",
-          newRoom: "إنشاء غرفة جديدة",
-          addPlayer: "+ إضافة لاعب",
-          pickTitle: "اختيار اللعبة",
-          launch: "ابدأ اللعب",
-          g1: "لو خيروك",
-          g1d: "اختيار بين خيارين مع عرض النسب المئوية.",
-          g2: "الرياضيات والمنطق",
-          g2d: "حل مسائل حسابية وجمع النقاط.",
-          g3: "إصابة الأهداف",
-          g3d: "الضغط على الهدف المضيء بسرعة.",
-          chatTitle: "دردشة الغرفة",
-          chatPh: "اكتب رسالة...",
-          send: "إرسال",
-          qChoice: "لو خيروك بين:",
-          optA: "رحلة إلى الجبال",
-          optB: "رحلة إلى الشاطئ",
-          scoreLbl: "النقاط: "
-        },
-        en: {
-          dir: "ltr",
-          brand: "Game Hub",
-          back: "← Room",
-          roomTitle: "Game Hub Room",
-          roomSub: "Create a room, set your name, and start a selected game.",
-          lblName: "Player Name",
-          lblCode: "Room Code",
-          newRoom: "New Room",
-          addPlayer: "+ Add Player",
-          pickTitle: "Pick a Game",
-          launch: "Start Game",
-          g1: "Would You Rather",
-          g1d: "Choose between two options with live percentages.",
-          g2: "Math & Logic",
-          g2d: "Solve math questions and earn points.",
-          g3: "Node Tap",
-          g3d: "Tap lit nodes quickly to score.",
-          chatTitle: "Room Chat",
-          chatPh: "Type a message...",
-          send: "Send",
-          qChoice: "Would you rather pick:",
-          optA: "A mountain trip",
-          optB: "A beach trip",
-          scoreLbl: "Score: "
-        }
-      };
-
-      let lang = "ku_ba";
-      let game = "choice";
-      let players = ["یاریکەر ١"];
-      let pIdx = 2;
-      let score = 0;
-
-      const $ = (id) => document.getElementById(id);
-
-      function applyLang(next) {
-        lang = T[next] ? next : "ku_ba";
-        const d = T[lang];
-        document.documentElement.dir = d.dir;
-        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
-
-        $("tBrand").textContent = d.brand;
-        $("backBtn").textContent = d.back;
-        $("tRoomTitle").textContent = d.roomTitle;
-        $("tRoomSub").textContent = d.roomSub;
-        $("tLblName").textContent = d.lblName;
-        $("tLblCode").textContent = d.lblCode;
-        $("newRoomBtn").textContent = d.newRoom;
-        $("addPlayerBtn").textContent = d.addPlayer;
-        $("tPickTitle").textContent = d.pickTitle;
-        $("launchGameBtn").textContent = d.launch;
-        $("tG1").textContent = d.g1;
-        $("tG1d").textContent = d.g1d;
-        $("tG2").textContent = d.g2;
-        $("tG2d").textContent = d.g2d;
-        $("tG3").textContent = d.g3;
-        $("tG3d").textContent = d.g3d;
-        $("tChatTitle").textContent = d.chatTitle;
-        $("chatInput").placeholder = d.chatPh;
-        $("tSend").textContent = d.send;
-
-        if ($("playScreen").classList.contains("active")) {
-          openGame(game);
-        }
-      }
-
-      function renderPlayers() {
-        const ul = $("playerList");
-        ul.innerHTML = "";
-        players.forEach((name) => {
-          const li = document.createElement("li");
-          li.textContent = name;
-          ul.appendChild(li);
-        });
-      }
-
-      function addChat(who, text) {
-        const li = document.createElement("li");
-        li.textContent = `${who}: ${text}`;
-        $("chatList").appendChild(li);
-      }
-
-      function showScreen(id) {
-        $("roomScreen").classList.toggle("active", id === "roomScreen");
-        $("playScreen").classList.toggle("active", id === "playScreen");
-        $("backBtn").style.display = id === "playScreen" ? "inline-block" : "none";
-      }
-
-      function openGame(g) {
-        const d = T[lang];
-        const area = $("playArea");
-        area.innerHTML = "";
-        $("playScore").textContent = "";
-
-        if (g === "choice") {
-          $("playTitle").textContent = d.g1;
-          let aVotes = 1;
-          let bVotes = 1;
-
-          const draw = () => {
-            const tot = Math.max(1, aVotes + bVotes);
-            const pctA = Math.round((aVotes / tot) * 100);
-            const pctB = 100 - pctA;
-            area.innerHTML = `
-              <h3>${d.qChoice}</h3>
-              <div class="row">
-                <button class="choice-btn" id="pickA" type="button">${d.optA} (${pctA}%)</button>
-                <button class="choice-btn" id="pickB" type="button">${d.optB} (${pctB}%)</button>
-              </div>
-              <div class="muted">${d.optA}: ${pctA}% (${aVotes})</div>
-              <div class="bar-track"><div class="bar-fill" style="width:${pctA}%"></div></div>
-              <div class="muted">${d.optB}: ${pctB}% (${bVotes})</div>
-              <div class="bar-track"><div class="bar-fill" style="width:${pctB}%"></div></div>
-            `;
-            $("pickA").onclick = () => { aVotes += 1; draw(); };
-            $("pickB").onclick = () => { bVotes += 1; draw(); };
-          };
-          draw();
-        } else if (g === "math") {
-          $("playTitle").textContent = d.g2;
-          score = 0;
-
-          const nextQ = () => {
-            $("playScore").textContent = d.scoreLbl + score;
-            const x = 2 + Math.floor(Math.random() * 12);
-            const y = 2 + Math.floor(Math.random() * 12);
-            const ans = x + y;
-            const opts = Array.from(new Set([ans, ans + 1, Math.max(1, ans - 1), ans + 3]))
-              .slice(0, 4)
-              .sort(() => Math.random() - 0.5);
-
-            area.innerHTML = `<h3>${x} + ${y} = ?</h3><div class="row" id="mOpts"></div>`;
-            opts.forEach((val) => {
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "choice-btn";
-              btn.textContent = String(val);
-              btn.onclick = () => {
-                if (val === ans) score += 10;
-                nextQ();
-              };
-              $("mOpts").appendChild(btn);
-            });
-          };
-          nextQ();
-        } else {
-          $("playTitle").textContent = d.g3;
-          score = 0;
-          let lit = Math.floor(Math.random() * 9);
-          $("playScore").textContent = d.scoreLbl + score;
-
-          const grid = document.createElement("div");
-          grid.className = "pad-grid";
-          for (let i = 0; i < 9; i++) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = i === lit ? "pad-btn lit" : "pad-btn";
-            btn.textContent = String(i + 1);
-            btn.onclick = () => {
-              if (i === lit) {
-                score += 5;
-                $("playScore").textContent = d.scoreLbl + score;
-                lit = (lit + 2) % 9;
-                Array.from(grid.children).forEach((el, idx) => el.classList.toggle("lit", idx === lit));
-              }
-            };
-            grid.appendChild(btn);
-          }
-          area.appendChild(grid);
-        }
-      }
-
-      document.querySelectorAll(".lang-btn").forEach((b) => {
-        b.onclick = () => applyLang(b.dataset.lang);
-      });
-
-      document.querySelectorAll(".game-card").forEach((c) => {
-        c.onclick = () => {
-          game = c.dataset.g;
-          document.querySelectorAll(".game-card").forEach((item) => item.classList.toggle("selected", item === c));
-        };
-      });
-
-      $("newRoomBtn").onclick = () => {
-        const code = "ROOM-" + Math.floor(100 + Math.random() * 900);
-        const name = $("nameInput").value.trim() || "Player 1";
-        $("codeInput").value = code;
-        players = [name];
-        renderPlayers();
-        $("roomInfo").textContent = code;
-      };
-
-      $("addPlayerBtn").onclick = () => {
-        players.push(`Player ${pIdx++}`);
-        renderPlayers();
-      };
-
-      $("chatForm").onsubmit = (e) => {
-        e.preventDefault();
-        const txt = $("chatInput").value.trim();
-        if (!txt) return;
-        addChat($("nameInput").value.trim() || "Player", txt);
-        $("chatInput").value = "";
-      };
-
-      $("launchGameBtn").onclick = () => {
-        showScreen("playScreen");
-        openGame(game);
-      };
-
-      $("backBtn").onclick = () => showScreen("roomScreen");
-
-      renderPlayers();
-      applyLang("ku_ba");
-    })();
-  </script>
-</body>
-</html>
-"""
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_content.strip() + "\n")
-
-print("Wrote index.html cleanly.")
-
+          footer: "ژووری یارییەکان (Game Hub) — فایلی HTML تەواو و ئامادە.",
+          hostBadge: "خانەخوێ",
+          playerBadge: "یاریزان",
+          copied: "کۆد کۆپی کرا: ",
+          joined: "لە ژوورەکەدایە: ",
+          scorePrefix: "خاڵ: ",
+          games: {
+            choice: {
+              tag: "هەڵبژاردن",
+              title: "کامەیان هەڵدەبژێریت؟",
+              desc: "هەڵبژاردن لە نێوان دوو بژاردە و زیادبوونی ڕێژە.",
+              sub: "یەکێک لە دوو بژاردەکە هەڵبژێرە تا ڕێژەکە بەرز بێتەوە.",
+              next: "پرسیاری دواتر",
+              items: [
+                { q: "کامەیان هەڵدەبژێریت؟", a: "گەشتی شاخ و سروشت", b: "گەشتی کەنار دەریا" },
+                { q: "کامەیان پێ باشترە؟", a: "یاریکردنی تاکەکەسی", b: "یاریکردنی بە کۆمەڵ لە ژوور" }
+              ]
+            },
+            math: {
+              tag: "لۆژیک",
+              title: "بیرکاری و لۆژیک",
+              desc: "شیکردنەوەی پرسیاری بیرکاری و ژمارە بۆ کۆکردنەوەی خاڵ.",
+              sub: "وەڵامی ڕاست هەڵبژێرە بۆ +١٠ خاڵ.",
+              ok: "ڕاستە! +١٠ خاڵ",
+              bad: "هەڵە بوو، دووبارە هەوڵ بدە."
+            },
+            dodge: {
+              tag: "خێرایی",
+              title: "خۆپاراستنی نیۆن",
+              desc: "بڕۆ چەپ و ڕاست و خۆت لە تۆپە سوورەکان بپارێزە.",
+              sub: "بە دوگمەی چەپ/ڕاست یان ماوس/دەست بجوڵێ.",
+              left: "← چەپ",
+              right: "ڕاست →",
+              restart: "دەستپێکردنەوە"
+            },
+            sequence: {
+              tag: "بیرەوەری",
+              title: "ڕیزبەندی ڕەنگەکان",
+              desc: "سەیری ڕەنگەکان بکە و بە هەمان ڕیز دووبارەی بکەرەوە.",
+              sub: "سەیری ڕەنگە ڕو
