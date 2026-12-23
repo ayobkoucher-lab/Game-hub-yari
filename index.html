@@ -1,945 +1,498 @@
+```html
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Game Hub — Would You Rather, Brain Quiz & Arcade Runner</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Hub — 100 Slots</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
-    /* Warm paper-and-ember design tokens with automatic dark mode */
     :root {
-      --bg: #fff7ec;
-      --card: #ffffff;
-      --tx: #2b2118;
-      --ac: #e8590c;
-      --ok: #2f9e44;
-      --no: #e03131;
-      --mu: #8a7b6c;
-      --ln: #f0dcc4;
-      --soft: #fff0dc;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #1c1712;
-        --card: #2a231b;
-        --tx: #f6ebdd;
-        --mu: #b5a592;
-        --ln: #403628;
-        --soft: #352b20;
-      }
+      --bg: #f4efe6;
+      --panel: #fbf8f3;
+      --stage: #efe9de;
+      --border: #d8d0c2;
+      --text: #1e242b;
+      --muted: #5c6670;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background-color: var(--bg);
-      color: var(--tx);
-      font-family: system-ui, "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
     }
 
     body {
-      display: flex;
-      justify-content: center;
-    }
-
-    #app {
-      width: 100%;
-      max-width: 480px;
-      padding: 16px 14px 64px;
-    }
-
-    /* Non-blocking runtime error banner */
-    .runtime-err {
-      background: rgba(224, 49, 49, 0.14);
-      border: 1.5px solid var(--no);
-      color: var(--tx);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    /* Top 4-language switcher bar */
-    .langbar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .langbar button {
       margin: 0;
-      padding: 8px 4px;
-      font-size: 12px;
-      font-weight: 700;
-      border-radius: 12px;
-      border: 1.5px solid var(--ln);
-      background: var(--card);
-      color: var(--tx);
-      cursor: pointer;
-    }
-
-    .langbar button.on {
-      background: var(--ac);
-      color: #ffffff;
-      border-color: var(--ac);
-    }
-
-    /* Game sub-navigation bar */
-    .hub-nav-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--ln);
-      border-radius: 18px;
-      padding: 16px;
-      margin: 10px 0;
-    }
-
-    .pill {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--soft);
-      color: var(--ac);
-      border: 1px solid var(--ln);
-      margin-bottom: 6px;
-    }
-
-    .hub-title {
-      margin: 2px 0 4px;
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1.3;
-    }
-
-    .hub-card-title {
-      margin: 2px 0 6px;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-
-    .subtitle {
-      margin: 0;
-      font-size: 13px;
-      color: var(--mu);
-      line-height: 1.5;
-    }
-
-    input[type=text],
-    textarea,
-    select {
-      width: 100%;
-      padding: 11px 12px;
-      margin: 5px 0;
-      border-radius: 12px;
-      border: 1.5px solid var(--ln);
       background: var(--bg);
-      color: var(--tx);
-      font-size: 15px;
-      font-family: inherit;
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
     }
 
-    textarea {
-      min-height: 66px;
-      resize: vertical;
+    .font-mono {
+      font-family: var(--font-mono);
     }
 
-    input[type=range] {
-      width: 100%;
-      accent-color: var(--ac);
+    .hidden {
+      display: none !important;
     }
 
-    button {
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      border: 0;
-      border-radius: 13px;
-      padding: 12px 14px;
-      width: 100%;
-      margin: 5px 0;
-      cursor: pointer;
-      background: var(--ac);
-      color: #ffffff;
-      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.985);
-    }
-
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    button.secondary,
-    button.opt {
-      background: var(--soft);
-      color: var(--tx);
-      border: 1.5px solid var(--ln);
-    }
-
-    button.hub-play-btn {
-      margin-top: 12px;
-      margin-bottom: 0;
-      background: var(--soft);
-      color: var(--tx);
-      border: 1.5px solid var(--ln);
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    button.hub-play-btn:hover {
-      background: var(--ac);
-      color: #ffffff;
-      border-color: var(--ac);
-    }
-
-    button.btn-inline {
-      width: auto;
-      margin: 0;
-      padding: 8px 12px;
-      font-size: 12px;
-      border-radius: 11px;
-    }
-
-    button.btn-danger {
-      background: var(--no);
-      color: #ffffff;
-    }
-
-    button.btn-ok {
-      background: var(--ok);
-      color: #ffffff;
-    }
-
-    .header-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    /* Would You Rather specific styles */
-    .mode-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .mode-grid-3 button {
-      margin: 0;
-      padding: 9px 6px;
-      font-size: 12px;
-      line-height: 1.3;
-      background: var(--bg);
-      color: var(--tx);
-      border: 1.5px solid var(--ln);
-    }
-
-    .mode-grid-3 button.active {
-      background: var(--ac);
-      color: #ffffff;
-      border-color: var(--ac);
-    }
-
-    .cat-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin: 8px 0;
-    }
-
-    .cat-strip button {
-      width: auto;
-      margin: 0;
-      padding: 7px 11px;
-      font-size: 12px;
-      border-radius: 999px;
-      background: var(--card);
-      color: var(--tx);
-      border: 1.5px solid var(--ln);
-      white-space: nowrap;
-    }
-
-    .cat-strip button.active {
-      background: var(--ac);
-      color: #ffffff;
-      border-color: var(--ac);
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .prompt {
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.45;
-      margin: 6px 0 10px;
-    }
-
-    .notice {
-      font-size: 13px;
-      color: var(--mu);
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      border-radius: 12px;
-      padding: 8px 11px;
-      margin: 6px 0;
-      line-height: 1.45;
-    }
-
-    .notice.highlight {
-      border-color: var(--ac);
-      color: var(--tx);
-      font-weight: 600;
-    }
-
-    button.opt-card {
-      background: var(--card);
-      color: var(--tx);
-      border: 2px solid var(--ln);
-      border-radius: 16px;
-      padding: 13px 14px;
-      text-align: start;
+    .game-card {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin: 4px 0;
-    }
-
-    button.opt-card:hover:not(:disabled) {
-      border-color: var(--ac);
-    }
-
-    button.opt-card.picked {
-      border-color: var(--ac);
-      background: var(--soft);
-    }
-
-    button.opt-card.matched {
-      border-color: var(--ok);
-      background: var(--ok);
-      color: #ffffff;
-    }
-
-    button.opt-card.picked-reveal {
-      border-color: var(--ac);
-      background: var(--ac);
-      color: #ffffff;
-    }
-
-    .opt-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
       gap: 8px;
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
 
-    .opt-tag {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ac);
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: #6b7280;
     }
 
-    .opt-pct {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--mu);
-      direction: ltr;
+    .tint-0 { background: #f8eceb; }
+    .tint-1 { background: #eaf1f6; }
+    .tint-2 { background: #f2edf7; }
+    .tint-3 { background: #f7f3e3; }
+    .tint-4 { background: #ebf3ee; }
+    .game-card.is-playable {
+      border-color: #b8afa0;
+      box-shadow: 0 1px 0 rgba(30, 36, 43, 0.06);
     }
 
-    button.opt-card.matched .opt-tag,
-    button.opt-card.matched .opt-pct,
-    button.opt-card.picked-reveal .opt-tag,
-    button.opt-card.picked-reveal .opt-pct {
-      color: #ffffff;
+    .game-card.is-reserved {
+      opacity: 0.72;
+      background: #efe9de;
     }
 
-    .opt-body {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.45;
-      width: 100%;
-    }
-
-    .pct-track {
-      width: 100%;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--ln);
-      overflow: hidden;
-    }
-
-    .pct-fill {
-      height: 100%;
-      background: var(--ac);
-      transition: width 0.25s ease;
-    }
-
-    button.opt-card.matched .pct-track,
-    button.opt-card.picked-reveal .pct-track {
-      background: rgba(255, 255, 255, 0.32);
-    }
-
-    button.opt-card.matched .pct-fill,
-    button.opt-card.picked-reveal .pct-fill {
-      background: #ffffff;
-    }
-
-    .or-divider {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ac);
-      background: var(--soft);
-      border: 1px solid var(--ln);
-      border-radius: 999px;
-      padding: 2px 12px;
-      margin: 2px auto;
-      width: fit-content;
-    }
-
-    .reaction-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .reaction-bar button {
-      margin: 0;
-      padding: 7px 6px;
-      font-size: 16px;
-      background: var(--bg);
-      color: var(--tx);
-      border: 1.5px solid var(--ln);
-    }
-
-    .action-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 0.9fr;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .action-row button {
-      margin: 0;
-      padding: 10px 8px;
-      font-size: 12px;
-    }
-
-    .room-code-big {
-      text-align: center;
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: 5px;
-      color: var(--ac);
-      direction: ltr;
-      padding: 6px 0;
-      cursor: pointer;
-    }
-
-    .row-flex {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin: 6px 0;
-    }
-
-    .row-flex > .grow {
-      flex: 1 1 130px;
-    }
-
-    /* Brain Quiz specific styles */
-    .quiz-opt {
-      background: var(--card);
-      color: var(--tx);
-      border: 2px solid var(--ln);
-      text-align: start;
-      font-size: 16px;
-      padding: 13px 14px;
-    }
-
-    .quiz-opt.sel {
-      border-color: var(--ac);
-      background: var(--soft);
-    }
-
-    .quiz-opt.ok {
-      background: var(--ok);
-      color: #ffffff;
-      border-color: var(--ok);
-    }
-
-    .quiz-opt.no {
-      background: var(--no);
-      color: #ffffff;
-      border-color: var(--no);
-    }
-
-    .quiz-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin: 8px 0;
-    }
-
-    .quiz-bar {
-      height: 10px;
-      background: var(--ln);
-      border-radius: 9px;
-      overflow: hidden;
-      margin: 10px 0;
-    }
-
-    .quiz-fill {
-      height: 100%;
-      width: 100%;
-      background: var(--ac);
-    }
-
-    .quiz-q {
-      font-size: 20px;
-      line-height: 1.6;
-      margin: 10px 0 14px;
-      font-weight: 700;
-    }
-
-    .quiz-t {
-      text-align: center;
-      color: var(--mu);
-      font-size: 14px;
-      margin: 4px 0;
-    }
-
-    .quiz-pn {
-      padding: 7px 11px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      margin: 4px 0;
-      font-weight: 600;
-    }
-
-    .quiz-bd {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 11px;
-      border-radius: 10px;
-      margin: 4px 0;
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      font-weight: 700;
-    }
-
-    .quiz-bd.me {
-      border: 2px solid var(--ac);
-    }
-
-    .quiz-bd i {
-      font-style: normal;
-      color: var(--ok);
-      font-size: 13px;
-    }
-
-    /* Custom Studio Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 9000;
-      background: rgba(28, 23, 18, 0.65);
+      width: 100vw;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: rgba(30, 36, 43, 0.45);
       display: flex;
+      align-items: center;
       justify-content: center;
-      align-items: flex-start;
-      overflow-y: auto;
-      padding: 18px 14px 48px;
+      padding: 12px;
+      box-sizing: border-box;
+      z-index: 50;
     }
 
-    .modal-sheet {
+    .modal-card {
       width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      color: var(--tx);
-      border: 2px solid var(--ac);
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-sizing: border-box;
       border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
-    }
-
-    .saved-item {
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      border-radius: 14px;
-      padding: 11px;
-      margin: 8px 0;
+      border: 1px solid var(--border);
+      background: var(--stage);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .toast {
       position: fixed;
-      top: 12px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 9999;
-      background: var(--tx);
-      color: var(--bg);
+      background: #1e242b;
+      color: #fbf8f3;
       padding: 9px 16px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 700;
-      max-width: 92vw;
-      text-align: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    }
-
-    .chk-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
       font-weight: 600;
-      margin: 8px 0;
-      cursor: pointer;
-    }
-
-    .chk-label input {
-      width: auto;
-      accent-color: var(--ac);
-    }
-
-    .env-line {
-      font-size: 12px;
-      color: var(--mu);
-      margin-top: 6px;
-      line-height: 1.45;
-    }
-
-    .env-line .ok-txt {
-      color: var(--ok);
-      font-weight: 700;
-    }
-
-    .env-line .warn-txt {
-      color: var(--no);
-      font-weight: 700;
-    }
-
-    /* Arcade Runner embedded styles */
-    .runner-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .runner-hud {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      border-radius: 13px;
-      padding: 8px 10px;
-    }
-
-    .runner-stats {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .runner-pill {
-      background: var(--card);
-      border: 1px solid var(--ln);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      direction: ltr;
-    }
-
-    .runner-pill .lbl {
-      color: var(--mu);
-      font-weight: 700;
-    }
-
-    .runner-pill.coins-pill strong {
-      color: #d97706;
-    }
-
-    .runner-pill.fps-pill strong {
-      color: var(--ok);
-    }
-
-    .runner-pill.key-pill strong {
-      color: var(--ac);
-      max-width: 130px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .runner-meters {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .runner-meter {
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      border-radius: 12px;
-      padding: 6px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .runner-meter-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--mu);
-    }
-
-    .runner-meter-head strong {
-      color: var(--tx);
-      direction: ltr;
-    }
-
-    .runner-track {
-      height: 7px;
-      width: 100%;
-      background: var(--ln);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .runner-fill-dash {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #f59e0b, #facc15);
-      transition: width 0.05s linear;
-    }
-
-    .runner-fill-slow {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #0284c7, #a855f7);
-      transition: width 0.05s linear;
-    }
-
-    .runner-stage {
-      position: relative;
-      width: 100%;
-      height: 300px;
-      background-color: #0b1020;
-      border: 2px solid var(--ln);
-      border-radius: 16px;
-      overflow: hidden;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .runner-stage canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    .runner-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(9, 13, 22, 0.86);
-      color: #f3f6fc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 14px;
-      gap: 8px;
-      z-index: 5;
-      overflow-y: auto;
-    }
-
-    .runner-overlay h3 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-    }
-
-    .runner-overlay p {
-      margin: 0;
-      font-size: 12px;
-      color: #cbd5e1;
-      max-width: 390px;
-      line-height: 1.4;
-    }
-
-    .runner-guide {
-      width: 100%;
-      max-width: 420px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      text-align: start;
-    }
-
-    .runner-guide-box {
-      background: rgba(23, 32, 51, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      padding: 6px 8px;
-    }
-
-    .runner-guide-box div:first-child {
-      font-size: 11px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-
-    .runner-guide-box div:last-child {
-      font-size: 10px;
-      font-weight: 700;
-      color: #38bdf8;
-      margin-top: 2px;
-    }
-
-    .runner-touch-row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .runner-touch-row button {
-      margin: 0;
-      padding: 10px 4px;
-      font-size: 12px;
-      background: var(--bg);
-      color: var(--tx);
-      border: 1.5px solid var(--ln);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      touch-action: none;
-    }
-
-    .runner-touch-row button.active-ctrl {
-      background: var(--ac);
-      color: #ffffff;
-      border-color: var(--ac);
-    }
-
-    .runner-touch-row button small {
-      font-size: 10px;
-      color: var(--mu);
-    }
-
-    .runner-touch-row button.active-ctrl small {
-      color: #ffffff;
-    }
-
-    .runner-opts-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      z-index: 100;
     }
   </style>
-  <!-- Non-blocking PeerJS load so offline and immediate rendering always succeed -->
-  <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
-  <div id="app"></div>
+  <header class="sticky top-0 z-30 border-b border-[#d8d0c2] bg-[#fbf8f3]">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-[#d8d0c2] bg-[#efe9de] font-mono text-sm font-bold">
+          100
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight">Game Hub</h1>
+          <p class="text-xs text-[#5c6670]">Playable games</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-5">
+    <div id="games-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"></div>
+  </main>
+
+  <div id="game-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#d8d0c2] pb-3">
+        <div>
+          <div id="modal-slot" class="font-mono text-xs text-[#5c6670]"></div>
+          <h2 id="modal-title" class="text-lg font-bold"></h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="restart-btn" type="button" class="rounded-lg border border-[#d8d0c2] bg-[#fbf8f3] px-3 py-1.5 text-xs font-semibold hover:bg-[#e3dccf]">
+            Restart
+          </button>
+          <button id="close-modal-btn" type="button" class="rounded-lg border border-[#1e242b] bg-[#1e242b] px-3 py-1.5 text-xs font-semibold text-[#fbf8f3]">
+            Back
+          </button>
+        </div>
+      </div>
+
+      <div id="player-stage" class="flex min-h-[380px] w-full items-center justify-center rounded-xl border border-[#d8d0c2] bg-[#f4efe6] p-3"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
 
   <script>
-    (function () {
-      "use strict";
+    const PLAYABLE_GAMES = [
+      { id: 1, title: 'Wordle', category: 'Word', desc: 'Guess the 5-letter word in 6 tries.' },
+      { id: 2, title: 'Number Guesser', category: 'Logic', desc: 'Find the secret number in as few tries as possible.' },
+      { id: 3, title: 'Reaction Tap', category: 'Arcade', desc: 'Tap as soon as the pad turns green.' },
+      { id: 4, title: 'Memory Match', category: 'Memory', desc: 'Flip cards and match all pairs.' },
+      { id: 5, title: 'Tic-Tac-Toe', category: 'Board', desc: 'Beat the bot in 3-in-a-row.' },
+      { id: 6, title: 'Aim Clicker', category: 'Arcade', desc: 'Hit as many targets as you can in 15 seconds.' },
+      { id: 7, title: 'Trivia Quiz', category: 'Quiz', desc: 'Answer random questions about the world, science, and more.' }
+    ];
 
-      /* =========================================================================
-         1. STORAGE KEYS, LANGUAGES & TRANSLATIONS
-         ========================================================================= */
-      var STORAGE_LANG = "gamehub_lang_v1";
-      var STORAGE_CUSTOM = "wyr_custom_v6";
-      var STORAGE_SPLITS = "wyr_splits_v6";
-      var STORAGE_NAME = "wyr_nick_v6";
-      var STORAGE_RUNNER_BEST = "arcade_runner_best_v1";
-      var STORAGE_RUNNER_COINS = "arcade_runner_coins_v1";
-      var STORAGE_RUNNER_SOUND = "arcade_runner_sound_v1";
-      var STORAGE_RUNNER_GFX = "arcade_runner_gfx_v1";
+    const GAMES = PLAYABLE_GAMES.map((game) => ({ ...game, playable: true }));
 
-      var WYR_PEER_PREFIX = "wyr-p2p-v6-";
-      var QUICK_MATCH_CODE = "quick01";
-      var QUIZ_PEER_PREFIX = "kuquiz-badini-";
+    const gridEl = document.getElementById('games-grid');
+    const modalEl = document.getElementById('game-modal');
+    const modalSlotEl = document.getElementById('modal-slot');
+    const modalTitleEl = document.getElementById('modal-title');
+    const stageEl = document.getElementById('player-stage');
+    const restartBtn = document.getElementById('restart-btn');
+    const closeBtn = document.getElementById('close-modal-btn');
+    const toastEl = document.getElementById('toast');
 
-      var PEER_OPTS = {
-        debug: 1,
-        config: {
-          iceServers: [
-            { urls: "stun:stun.l.google.com:19302" },
-            { urls: "stun:stun1.l.google.com:19302" },
-            { urls: "stun:stun.relay.metered.ca:80" },
-            {
-              urls: "turn:openrelay.metered.ca:80",
-              username: "openrelayproject",
-              credential: "openrelayproject"
-            }
-          ]
-        }
-      };
+    let activeGame = null;
+    let activeCleanup = null;
+    let toastTimer = null;
 
-      var LANGS = [
-        ["en", "English"],
-        ["ku", "کوردی بەهدینی"],
-        ["ckb", "کوردی سۆرانی"],
-        ["ar", "العربية"]
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2000);
+    }
+
+    function renderGrid() {
+      gridEl.innerHTML = '';
+
+      GAMES.forEach((game, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `game-card tint-${idx % 5} is-playable`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs text-[#5c6670]">#${String(game.id).padStart(3, '0')}</span>
+            <span class="rounded-full border border-[#d8d0c2] bg-[#fbf8f3] px-2 py-0.5 text-[11px] font-semibold">${game.category}</span>
+          </div>
+          <div class="text-sm font-bold text-[#1e242b]">${game.title}</div>
+          <div class="text-xs text-[#5c6670]">${game.desc}</div>
+        `;
+        card.addEventListener('click', () => openGame(game));
+        gridEl.appendChild(card);
+      });
+    }
+
+    function runCleanup() {
+      if (typeof activeCleanup === 'function') {
+        try {
+          activeCleanup();
+        } catch (_) {}
+      }
+      activeCleanup = null;
+    }
+
+    function openGame(game) {
+      runCleanup();
+      activeGame = game;
+      modalSlotEl.textContent = `SLOT #${String(game.id).padStart(3, '0')} · ${game.category.toUpperCase()}`;
+      modalTitleEl.textContent = game.title;
+      modalEl.classList.remove('hidden');
+
+      if (game.id === 1) {
+        launchWordle(stageEl, (fn) => { activeCleanup = fn; });
+      } else if (game.id === 2) {
+        launchNumberGuesser(stageEl, (fn) => { activeCleanup = fn; });
+      } else if (game.id === 3) {
+        launchReactionTap(stageEl, (fn) => { activeCleanup = fn; });
+      } else if (game.id === 4) {
+        launchMemoryMatch(stageEl, (fn) => { activeCleanup = fn; });
+      } else if (game.id === 5) {
+        launchTicTacToe(stageEl);
+      } else if (game.id === 6) {
+        launchAimClicker(stageEl, (fn) => { activeCleanup = fn; });
+      } else if (game.id === 7) {
+        launchTriviaQuiz(stageEl, (fn) => { activeCleanup = fn; });
+      } else {
+        stageEl.innerHTML = `
+          <div class="max-w-sm rounded-xl border border-[#d8d0c2] bg-[#fbf8f3] p-6 text-center">
+            <div class="text-sm font-bold">Slot #${String(game.id).padStart(3, '0')}</div>
+            <p class="mt-1 text-xs text-[#5c6670]">This slot is reserved. Try playable games #001–#007.</p>
+          </div>
+        `;
+      }
+    }
+
+    function closeModal() {
+      runCleanup();
+      activeGame = null;
+      modalEl.classList.add('hidden');
+      stageEl.innerHTML = '';
+    }
+
+    function launchWordle(stage, onCleanupReady) {
+      const ROWS = 6;
+      const ROUND_MODES = [
+        { key: 'mix', label: 'Mix', lengths: [2, 3, 4, 5, 6, 7] },
+        { key: 'daily', label: 'Daily 5L', lengths: [5] },
+        { key: '2l', label: '2L', lengths: [2] },
+        { key: '3l', label: '3L', lengths: [3] },
+        { key: 'less', label: '4L', lengths: [4] },
+        { key: 'more', label: '6L', lengths: [6] },
+        { key: '7l', label: '7L', lengths: [7] }
       ];
+      const WORDS_BY_LEN = {
+        2: ['GO', 'DO', 'IT', 'ON', 'UP', 'MY', 'OK', 'NO', 'TO', 'BY'],
+        3: ['CAT', 'SUN', 'MAP', 'BOX', 'SKY', 'RUN', 'FOX', 'CUP', 'PEN', 'KEY'],
+        4: ['CODE', 'STAR', 'MIND', 'GAME', 'SHIP', 'TREE', 'MOON', 'FIRE', 'WIND', 'BOOK'],
+        5: [
+          'CRANE', 'SLATE', 'AUDIO', 'HOUSE', 'LIGHT', 'PLANT',
+          'TRAIN', 'BRAIN', 'SMILE', 'STONE', 'WATER', 'HEART',
+          'APPLE', 'TRACE', 'SHIRT', 'BREAD', 'CLOUD', 'DREAM'
+        ],
+        6: ['PLANET', 'GARDEN', 'BRIDGE', 'SILVER', 'ROCKET', 'CASTLE', 'WINTER', 'FOREST', 'MARKET', 'CAMERA'],
+        7: ['JOURNEY', 'LANTERN', 'CAPTAIN', 'CRYSTAL', 'PICTURE', 'HARMONY', 'BLANKET', 'MORNING', 'COMPASS', 'LIBRARY']
+      };
+      const STATE_RANK = { absent: 1, present: 2, correct: 3 };
 
-      var CATEGORIES = [
-        { id: "all", en: "All", ku: "هەمی", ckb: "هەمووی", ar: "الكل" },
-        { id: "funny", en: "Funny", ku: "خۆش و پێکەنین", ckb: "خۆش و پێکەنین", ar: "مضحك" },
-        { i
+      function getDailyWord() {
+        const list = WORDS_BY_LEN[5];
+        const now = new Date();
+        const dayNum = Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000);
+        return list[((dayNum % list.length) + list.length) % list.length];
+      }
+
+      function evaluateGuess(guess, target, cols) {
+        const res = Array(cols).fill('absent');
+        const counts = {};
+        for (let i = 0; i < cols; i++) {
+          if (guess[i] === target[i]) {
+            res[i] = 'correct';
+          } else {
+            counts[target[i]] = (counts[target[i]] || 0) + 1;
+          }
+        }
+        for (let i = 0; i < cols; i++) {
+          if (res[i] === 'correct') continue;
+          const ch = guess[i];
+          if (counts[ch] > 0) {
+            res[i] = 'present';
+            counts[ch] -= 1;
+          }
+        }
+        return res;
+      }
+
+      let modeKey = 'mix';
+      let roundNum = 1;
+      let cols = 5;
+      let target = getDailyWord();
+      let guesses = [];
+      let evaluations = [];
+      let currentGuess = '';
+      let keyStates = {};
+      let gameOver = false;
+
+      function pickWordForRound(mode, round) {
+        if (mode === 'daily') {
+          return { len: 5, word: getDailyWord() };
+        }
+        const cfg = ROUND_MODES.find((m) => m.key === mode) || ROUND_MODES[0];
+        const len = cfg.lengths[(round - 1) % cfg.lengths.length];
+        const pool = WORDS_BY_LEN[len] || WORDS_BY_LEN[5];
+        return { len, word: pool[Math.floor(Math.random() * pool.length)] };
+      }
+
+      stage.innerHTML = `
+        <div id="wd-card" class="flex w-full max-w-[480px] flex-col items-center gap-3 rounded-2xl border border-[#d8d0c2] bg-[#fbf8f3] p-3 sm:p-4 overflow-x-hidden box-border">
+          <div class="flex w-full flex-wrap items-center justify-between gap-2">
+            <span id="wd-mode" class="font-mono text-xs font-bold text-[#5c6670]">ROUND 1 · 5 LETTERS</span>
+            <div class="flex flex-wrap gap-1">
+              <button id="wd-mix" type="button" class="rounded-md bg-[#6aaa64] px-2 py-1 text-xs font-bold text-white">Mix</button>
+              <button id="wd-2l" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">2L</button>
+              <button id="wd-3l" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">3L</button>
+              <button id="wd-less" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">4L</button>
+              <button id="wd-daily" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">5L Daily</button>
+              <button id="wd-more" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">6L</button>
+              <button id="wd-7l" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">7L</button>
+            </div>
+          </div>
+
+          <div id="wd-banner" class="hidden w-full items-center justify-between gap-2 rounded-xl border border-[#6aaa64]/50 bg-[#6aaa64]/15 px-3 py-2 text-xs font-bold">
+            <span id="wd-banner-text"></span>
+            <div class="flex gap-1.5">
+              <button id="wd-share" type="button" class="rounded-md border border-[#1e242b] bg-[#fbf8f3] px-2.5 py-1 text-xs font-bold">Share</button>
+              <button id="wd-again" type="button" class="rounded-md bg-[#6aaa64] px-2.5 py-1 text-xs font-bold text-white">Next Round</button>
+            </div>
+          </div>
+
+          <div id="wd-grid-wrap" class="flex w-full justify-center overflow-x-hidden">
+            <div id="wd-grid" class="flex flex-col gap-1.5"></div>
+          </div>
+          <div id="wd-status" class="min-h-[18px] text-center text-xs text-[#5c6670]">Type a word and press Enter.</div>
+          <div id="wd-kb" class="flex w-full flex-col gap-1.5"></div>
+        </div>
+      `;
+
+      const modeEl = stage.querySelector('#wd-mode');
+      const gridEl = stage.querySelector('#wd-grid');
+      const kbEl = stage.querySelector('#wd-kb');
+      const statusEl = stage.querySelector('#wd-status');
+      const bannerEl = stage.querySelector('#wd-banner');
+      const bannerTextEl = stage.querySelector('#wd-banner-text');
+
+      function syncModeButtons() {
+        const map = {
+          mix: stage.querySelector('#wd-mix'),
+          '2l': stage.querySelector('#wd-2l'),
+          '3l': stage.querySelector('#wd-3l'),
+          less: stage.querySelector('#wd-less'),
+          daily: stage.querySelector('#wd-daily'),
+          more: stage.querySelector('#wd-more'),
+          '7l': stage.querySelector('#wd-7l')
+        };
+        Object.entries(map).forEach(([k, btn]) => {
+          if (!btn) return;
+          if (k === modeKey) {
+            btn.className = 'rounded-md bg-[#6aaa64] px-2 py-1 text-xs font-bold text-white';
+          } else {
+            btn.className = 'rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]';
+          }
+        });
+      }
+
+      function colorsFor(state) {
+        if (state === 'correct') return { bg: '#6aaa64', border: '#6aaa64', fg: '#ffffff' };
+        if (state === 'present') return { bg: '#c9b458', border: '#c9b458', fg: '#ffffff' };
+        if (state === 'absent') return { bg: '#787c7e', border: '#787c7e', fg: '#ffffff' };
+        return { bg: '#fbf8f3', border: '#d3d6da', fg: '#1e242b' };
+      }
+
+      function renderGrid() {
+        const gridWrapEl = stage.querySelector('#wd-grid-wrap');
+        const cardEl = stage.querySelector('#wd-card');
+        gridEl.innerHTML = '';
+
+        // Compute explicit, comfortable tile dimensions from the real inner width
+        const rawWidth =
+          (gridWrapEl && gridWrapEl.clientWidth) ||
+          (cardEl && cardEl.clientWidth - 24) ||
+          (stage && stage.clientWidth - 24) ||
+          320;
+        const availableWidth = Math.max(200, rawWidth);
+
+        const gapPx = cols >= 6 ? 4 : 5;
+        const totalGapPx = gapPx * Math.max(0, cols - 1);
+        const computedTilePx = Math.floor((availableWidth - totalGapPx) / cols);
+
+        // Compact per-length tile sizing so all 6 rows + header + keyboard fit on mobile
+        const minFloorPx = cols >= 6 ? 26 : cols >= 4 ? 32 : 36;
+        const maxCapPx = cols >= 6 ? 34 : cols >= 4 ? 40 : 46;
+        const tileW = Math.max(minFloorPx, Math.min(maxCapPx, computedTilePx));
+        const tileH = cols <= 3 ? Math.max(30, Math.round(tileW * 0.88)) : tileW;
+        const fontPx = Math.max(13, Math.min(20, Math.round(tileH * 0.48)));
+
+        gridEl.style.display = 'grid';
+        gridEl.style.gridTemplateRows = `repeat(${ROWS}, ${tileH}px)`;
+        gridEl.style.gridTemplateColumns = `repeat(${cols}, ${tileW}px)`;
+        gridEl.style.gap = `${gapPx}px`;
+        gridEl.style.justifyContent = 'center';
+        gridEl.style.width = 'fit-content';
+        gridEl.style.maxWidth = '100%';
+        gridEl.style.boxSizing = 'border-box';
+
+        for (let r = 0; r < ROWS; r++) {
+          const guess = guesses[r] || (r === guesses.length ? currentGuess : '');
+          const ev = evaluations[r] || [];
+          for (let c = 0; c < cols; c++) {
+            const ch = guess[c] || '';
+            const st = ev[c] || 'empty';
+            const clr = colorsFor(st);
+            const tile = document.createElement('div');
+            tile.className = 'font-mono flex items-center justify-center rounded-md border-2 font-extrabold select-none';
+            tile.style.width = `${tileW}px`;
+            tile.style.height = `${tileH}px`;
+            tile.style.fontSize = `${fontPx}px`;
+            tile.style.lineHeight = '1';
+            tile.style.boxSizing = 'border-box';
+            tile.style.background = clr.bg;
+            tile.style.borderColor = ch && st === 'empty' ? '#787c7e' : clr.border;
+            tile.style.color = clr.fg;
+            tile.textContent = ch;
+            gridEl.appendChild(tile);
+          }
+        }
+      }
+
+      function renderKeyboard() {
+        const rows = [
+          ['Q','W','E','R','T','Y','U','I','O','P'],
+          ['A','S','D','F','G','H','J','K','L'],
+          ['ENTER','Z','X','C','V','B','N','M','BACKSPACE']
+        ];
+        kbEl.innerHTML = '';
+        kbEl.style.width = '100%';
+        kbEl.style.maxWidth = '100%';
+        kbEl.style.boxSizing = 'border-box';
+        kbEl.style.overflow = 'hidden';
+
+        rows.forEach((keys) => {
+          const row = document.createElement('div');
+          row.className = 'flex w-full justify-center gap-1';
+          keys.forEach((k) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = k === 'BACKSPACE' ? '⌫' : k;
+            const st = keyStates[k];
+            const clr = st ? colorsFor(st) : { bg: '#d3d6da', fg: '#1e242b' };
+            const wide = k === 'ENTER' || k === 'BACKSPACE';
+            btn.className = `font-mono rounded-md text-[11px] sm:text-xs font-extrabold cursor-pointer shrink-0 ${wide ? 'px-2 h-10 sm:h-11' : 'flex-1 min-w-0 max-w-[38px] h-10 sm:h-11'}`;
+            btn.style.background = clr.bg;
+            btn.style.color = clr.fg;
+            btn.addEventListener('click', () => handleKey(k));
+            row.appendChild(btn);
+          });
+          kbEl.appendChild(row);
+        });
+      }
+
+      function handleKey(key) {
+        if (gameOver) return;
+        if (key === 'BACKSPACE') {
+          currentGuess = currentGuess.slice(0, -1);
+          renderGrid();
+          return;
+        }
+        if (key === 'ENTER') {
+          if (currentGuess.length !== cols) {
+            statusEl.textContent = `Enter ${cols} letters.`;
+            return;
+          }
+          const guess = currentGuess;
+          const ev = evaluateGuess(gue
