@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -158,13 +157,12 @@
 
   <script>
     const PLAYABLE_GAMES = [
-      { id: 1, title: 'Wordle', category: 'Word', desc: 'Guess the 5-letter word in 6 tries.' },
-      { id: 2, title: 'Number Guesser', category: 'Logic', desc: 'Find the secret number in as few tries as possible.' },
-      { id: 3, title: 'Reaction Tap', category: 'Arcade', desc: 'Tap as soon as the pad turns green.' },
-      { id: 4, title: 'Memory Match', category: 'Memory', desc: 'Flip cards and match all pairs.' },
-      { id: 5, title: 'Tic-Tac-Toe', category: 'Board', desc: 'Beat the bot in 3-in-a-row.' },
-      { id: 6, title: 'Aim Clicker', category: 'Arcade', desc: 'Hit as many targets as you can in 15 seconds.' },
-      { id: 7, title: 'Trivia Quiz', category: 'Quiz', desc: 'Answer random questions about the world, science, and more.' }
+      { id: 1, title: 'Number Guesser', category: 'Logic', desc: 'Find the secret number in as few tries as possible.' },
+      { id: 2, title: 'Reaction Tap', category: 'Arcade', desc: 'Tap as soon as the pad turns green.' },
+      { id: 3, title: 'Memory Match', category: 'Memory', desc: 'Flip cards and match all pairs.' },
+      { id: 4, title: 'Tic-Tac-Toe', category: 'Board', desc: 'Beat the bot in 3-in-a-row.' },
+      { id: 5, title: 'Aim Clicker', category: 'Arcade', desc: 'Hit as many targets as you can in 15 seconds.' },
+      { id: 6, title: 'Trivia Quiz', category: 'Quiz', desc: 'Answer random questions about the world, science, and more.' }
     ];
 
     const GAMES = PLAYABLE_GAMES.map((game) => ({ ...game, playable: true }));
@@ -226,24 +224,22 @@
       modalEl.classList.remove('hidden');
 
       if (game.id === 1) {
-        launchWordle(stageEl, (fn) => { activeCleanup = fn; });
-      } else if (game.id === 2) {
         launchNumberGuesser(stageEl, (fn) => { activeCleanup = fn; });
-      } else if (game.id === 3) {
+      } else if (game.id === 2) {
         launchReactionTap(stageEl, (fn) => { activeCleanup = fn; });
-      } else if (game.id === 4) {
+      } else if (game.id === 3) {
         launchMemoryMatch(stageEl, (fn) => { activeCleanup = fn; });
-      } else if (game.id === 5) {
+      } else if (game.id === 4) {
         launchTicTacToe(stageEl);
-      } else if (game.id === 6) {
+      } else if (game.id === 5) {
         launchAimClicker(stageEl, (fn) => { activeCleanup = fn; });
-      } else if (game.id === 7) {
+      } else if (game.id === 6) {
         launchTriviaQuiz(stageEl, (fn) => { activeCleanup = fn; });
       } else {
         stageEl.innerHTML = `
           <div class="max-w-sm rounded-xl border border-[#d8d0c2] bg-[#fbf8f3] p-6 text-center">
             <div class="text-sm font-bold">Slot #${String(game.id).padStart(3, '0')}</div>
-            <p class="mt-1 text-xs text-[#5c6670]">This slot is reserved. Try playable games #001–#007.</p>
+            <p class="mt-1 text-xs text-[#5c6670]">This slot is reserved. Try playable games #001–#006.</p>
           </div>
         `;
       }
@@ -256,243 +252,892 @@
       stageEl.innerHTML = '';
     }
 
-    function launchWordle(stage, onCleanupReady) {
-      const ROWS = 6;
-      const ROUND_MODES = [
-        { key: 'mix', label: 'Mix', lengths: [2, 3, 4, 5, 6, 7] },
-        { key: 'daily', label: 'Daily 5L', lengths: [5] },
-        { key: '2l', label: '2L', lengths: [2] },
-        { key: '3l', label: '3L', lengths: [3] },
-        { key: 'less', label: '4L', lengths: [4] },
-        { key: 'more', label: '6L', lengths: [6] },
-        { key: '7l', label: '7L', lengths: [7] }
-      ];
-      const WORDS_BY_LEN = {
-        2: ['GO', 'DO', 'IT', 'ON', 'UP', 'MY', 'OK', 'NO', 'TO', 'BY'],
-        3: ['CAT', 'SUN', 'MAP', 'BOX', 'SKY', 'RUN', 'FOX', 'CUP', 'PEN', 'KEY'],
-        4: ['CODE', 'STAR', 'MIND', 'GAME', 'SHIP', 'TREE', 'MOON', 'FIRE', 'WIND', 'BOOK'],
-        5: [
-          'CRANE', 'SLATE', 'AUDIO', 'HOUSE', 'LIGHT', 'PLANT',
-          'TRAIN', 'BRAIN', 'SMILE', 'STONE', 'WATER', 'HEART',
-          'APPLE', 'TRACE', 'SHIRT', 'BREAD', 'CLOUD', 'DREAM'
-        ],
-        6: ['PLANET', 'GARDEN', 'BRIDGE', 'SILVER', 'ROCKET', 'CASTLE', 'WINTER', 'FOREST', 'MARKET', 'CAMERA'],
-        7: ['JOURNEY', 'LANTERN', 'CAPTAIN', 'CRYSTAL', 'PICTURE', 'HARMONY', 'BLANKET', 'MORNING', 'COMPASS', 'LIBRARY']
-      };
-      const STATE_RANK = { absent: 1, present: 2, correct: 3 };
-
-      function getDailyWord() {
-        const list = WORDS_BY_LEN[5];
-        const now = new Date();
-        const dayNum = Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000);
-        return list[((dayNum % list.length) + list.length) % list.length];
-      }
-
-      function evaluateGuess(guess, target, cols) {
-        const res = Array(cols).fill('absent');
-        const counts = {};
-        for (let i = 0; i < cols; i++) {
-          if (guess[i] === target[i]) {
-            res[i] = 'correct';
-          } else {
-            counts[target[i]] = (counts[target[i]] || 0) + 1;
-          }
-        }
-        for (let i = 0; i < cols; i++) {
-          if (res[i] === 'correct') continue;
-          const ch = guess[i];
-          if (counts[ch] > 0) {
-            res[i] = 'present';
-            counts[ch] -= 1;
-          }
-        }
-        return res;
-      }
-
-      let modeKey = 'mix';
-      let roundNum = 1;
-      let cols = 5;
-      let target = getDailyWord();
-      let guesses = [];
-      let evaluations = [];
-      let currentGuess = '';
-      let keyStates = {};
-      let gameOver = false;
-
-      function pickWordForRound(mode, round) {
-        if (mode === 'daily') {
-          return { len: 5, word: getDailyWord() };
-        }
-        const cfg = ROUND_MODES.find((m) => m.key === mode) || ROUND_MODES[0];
-        const len = cfg.lengths[(round - 1) % cfg.lengths.length];
-        const pool = WORDS_BY_LEN[len] || WORDS_BY_LEN[5];
-        return { len, word: pool[Math.floor(Math.random() * pool.length)] };
-      }
+    function launchNumberGuesser(stage) {
+      let secret = Math.floor(Math.random() * 100) + 1;
+      let tries = 0;
 
       stage.innerHTML = `
-        <div id="wd-card" class="flex w-full max-w-[480px] flex-col items-center gap-3 rounded-2xl border border-[#d8d0c2] bg-[#fbf8f3] p-3 sm:p-4 overflow-x-hidden box-border">
-          <div class="flex w-full flex-wrap items-center justify-between gap-2">
-            <span id="wd-mode" class="font-mono text-xs font-bold text-[#5c6670]">ROUND 1 · 5 LETTERS</span>
-            <div class="flex flex-wrap gap-1">
-              <button id="wd-mix" type="button" class="rounded-md bg-[#6aaa64] px-2 py-1 text-xs font-bold text-white">Mix</button>
-              <button id="wd-2l" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">2L</button>
-              <button id="wd-3l" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">3L</button>
-              <button id="wd-less" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">4L</button>
-              <button id="wd-daily" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">5L Daily</button>
-              <button id="wd-more" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">6L</button>
-              <button id="wd-7l" type="button" class="rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]">7L</button>
-            </div>
+        <div class="flex w-full max-w-sm flex-col gap-3 rounded-2xl border border-[#d8d0c2] bg-[#fbf8f3] p-5 text-center">
+          <div class="text-sm font-bold">Guess a number (1–100)</div>
+          <div class="flex gap-2">
+            <input id="ng-input" type="number" min="1" max="100" class="w-full rounded-lg border border-[#d8d0c2] bg-[#f4efe6] px-3 py-2 text-sm" />
+            <button id="ng-btn" type="button" class="rounded-lg bg-[#1e242b] px-4 py-2 text-sm font-bold text-[#fbf8f3]">Guess</button>
           </div>
-
-          <div id="wd-banner" class="hidden w-full items-center justify-between gap-2 rounded-xl border border-[#6aaa64]/50 bg-[#6aaa64]/15 px-3 py-2 text-xs font-bold">
-            <span id="wd-banner-text"></span>
-            <div class="flex gap-1.5">
-              <button id="wd-share" type="button" class="rounded-md border border-[#1e242b] bg-[#fbf8f3] px-2.5 py-1 text-xs font-bold">Share</button>
-              <button id="wd-again" type="button" class="rounded-md bg-[#6aaa64] px-2.5 py-1 text-xs font-bold text-white">Next Round</button>
-            </div>
-          </div>
-
-          <div id="wd-grid-wrap" class="flex w-full justify-center overflow-x-hidden">
-            <div id="wd-grid" class="flex flex-col gap-1.5"></div>
-          </div>
-          <div id="wd-status" class="min-h-[18px] text-center text-xs text-[#5c6670]">Type a word and press Enter.</div>
-          <div id="wd-kb" class="flex w-full flex-col gap-1.5"></div>
+          <div id="ng-msg" class="text-xs font-semibold text-[#5c6670]">0 tries so far.</div>
         </div>
       `;
 
-      const modeEl = stage.querySelector('#wd-mode');
-      const gridEl = stage.querySelector('#wd-grid');
-      const kbEl = stage.querySelector('#wd-kb');
-      const statusEl = stage.querySelector('#wd-status');
-      const bannerEl = stage.querySelector('#wd-banner');
-      const bannerTextEl = stage.querySelector('#wd-banner-text');
+      const input = stage.querySelector('#ng-input');
+      const btn = stage.querySelector('#ng-btn');
+      const msg = stage.querySelector('#ng-msg');
 
-      function syncModeButtons() {
-        const map = {
-          mix: stage.querySelector('#wd-mix'),
-          '2l': stage.querySelector('#wd-2l'),
-          '3l': stage.querySelector('#wd-3l'),
-          less: stage.querySelector('#wd-less'),
-          daily: stage.querySelector('#wd-daily'),
-          more: stage.querySelector('#wd-more'),
-          '7l': stage.querySelector('#wd-7l')
-        };
-        Object.entries(map).forEach(([k, btn]) => {
-          if (!btn) return;
-          if (k === modeKey) {
-            btn.className = 'rounded-md bg-[#6aaa64] px-2 py-1 text-xs font-bold text-white';
-          } else {
-            btn.className = 'rounded-md border border-[#d8d0c2] bg-[#efe9de] px-2 py-1 text-xs font-bold text-[#1e242b]';
-          }
-        });
-      }
-
-      function colorsFor(state) {
-        if (state === 'correct') return { bg: '#6aaa64', border: '#6aaa64', fg: '#ffffff' };
-        if (state === 'present') return { bg: '#c9b458', border: '#c9b458', fg: '#ffffff' };
-        if (state === 'absent') return { bg: '#787c7e', border: '#787c7e', fg: '#ffffff' };
-        return { bg: '#fbf8f3', border: '#d3d6da', fg: '#1e242b' };
-      }
-
-      function renderGrid() {
-        const gridWrapEl = stage.querySelector('#wd-grid-wrap');
-        const cardEl = stage.querySelector('#wd-card');
-        gridEl.innerHTML = '';
-
-        // Compute explicit, comfortable tile dimensions from the real inner width
-        const rawWidth =
-          (gridWrapEl && gridWrapEl.clientWidth) ||
-          (cardEl && cardEl.clientWidth - 24) ||
-          (stage && stage.clientWidth - 24) ||
-          320;
-        const availableWidth = Math.max(200, rawWidth);
-
-        const gapPx = cols >= 6 ? 4 : 5;
-        const totalGapPx = gapPx * Math.max(0, cols - 1);
-        const computedTilePx = Math.floor((availableWidth - totalGapPx) / cols);
-
-        // Compact per-length tile sizing so all 6 rows + header + keyboard fit on mobile
-        const minFloorPx = cols >= 6 ? 26 : cols >= 4 ? 32 : 36;
-        const maxCapPx = cols >= 6 ? 34 : cols >= 4 ? 40 : 46;
-        const tileW = Math.max(minFloorPx, Math.min(maxCapPx, computedTilePx));
-        const tileH = cols <= 3 ? Math.max(30, Math.round(tileW * 0.88)) : tileW;
-        const fontPx = Math.max(13, Math.min(20, Math.round(tileH * 0.48)));
-
-        gridEl.style.display = 'grid';
-        gridEl.style.gridTemplateRows = `repeat(${ROWS}, ${tileH}px)`;
-        gridEl.style.gridTemplateColumns = `repeat(${cols}, ${tileW}px)`;
-        gridEl.style.gap = `${gapPx}px`;
-        gridEl.style.justifyContent = 'center';
-        gridEl.style.width = 'fit-content';
-        gridEl.style.maxWidth = '100%';
-        gridEl.style.boxSizing = 'border-box';
-
-        for (let r = 0; r < ROWS; r++) {
-          const guess = guesses[r] || (r === guesses.length ? currentGuess : '');
-          const ev = evaluations[r] || [];
-          for (let c = 0; c < cols; c++) {
-            const ch = guess[c] || '';
-            const st = ev[c] || 'empty';
-            const clr = colorsFor(st);
-            const tile = document.createElement('div');
-            tile.className = 'font-mono flex items-center justify-center rounded-md border-2 font-extrabold select-none';
-            tile.style.width = `${tileW}px`;
-            tile.style.height = `${tileH}px`;
-            tile.style.fontSize = `${fontPx}px`;
-            tile.style.lineHeight = '1';
-            tile.style.boxSizing = 'border-box';
-            tile.style.background = clr.bg;
-            tile.style.borderColor = ch && st === 'empty' ? '#787c7e' : clr.border;
-            tile.style.color = clr.fg;
-            tile.textContent = ch;
-            gridEl.appendChild(tile);
-          }
-        }
-      }
-
-      function renderKeyboard() {
-        const rows = [
-          ['Q','W','E','R','T','Y','U','I','O','P'],
-          ['A','S','D','F','G','H','J','K','L'],
-          ['ENTER','Z','X','C','V','B','N','M','BACKSPACE']
-        ];
-        kbEl.innerHTML = '';
-        kbEl.style.width = '100%';
-        kbEl.style.maxWidth = '100%';
-        kbEl.style.boxSizing = 'border-box';
-        kbEl.style.overflow = 'hidden';
-
-        rows.forEach((keys) => {
-          const row = document.createElement('div');
-          row.className = 'flex w-full justify-center gap-1';
-          keys.forEach((k) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.textContent = k === 'BACKSPACE' ? '⌫' : k;
-            const st = keyStates[k];
-            const clr = st ? colorsFor(st) : { bg: '#d3d6da', fg: '#1e242b' };
-            const wide = k === 'ENTER' || k === 'BACKSPACE';
-            btn.className = `font-mono rounded-md text-[11px] sm:text-xs font-extrabold cursor-pointer shrink-0 ${wide ? 'px-2 h-10 sm:h-11' : 'flex-1 min-w-0 max-w-[38px] h-10 sm:h-11'}`;
-            btn.style.background = clr.bg;
-            btn.style.color = clr.fg;
-            btn.addEventListener('click', () => handleKey(k));
-            row.appendChild(btn);
-          });
-          kbEl.appendChild(row);
-        });
-      }
-
-      function handleKey(key) {
-        if (gameOver) return;
-        if (key === 'BACKSPACE') {
-          currentGuess = currentGuess.slice(0, -1);
-          renderGrid();
+      btn.addEventListener('click', () => {
+        const val = Number(input.value);
+        if (!val || val < 1 || val > 100) {
+          msg.textContent = 'Enter a number between 1 and 100.';
           return;
         }
-        if (key === 'ENTER') {
-          if (currentGuess.length !== cols) {
-            statusEl.textContent = `Enter ${cols} letters.`;
+        tries += 1;
+        if (val === secret) {
+          msg.textContent = `Got it in ${tries} tries! Starting a new round.`;
+          secret = Math.floor(Math.random() * 100) + 1;
+          tries = 0;
+        } else if (val < secret) {
+          msg.textContent = `Higher than ${val} (${tries} tries).`;
+        } else {
+          msg.textContent = `Lower than ${val} (${tries} tries).`;
+        }
+      });
+    }
+
+    function launchReactionTap(stage, onCleanupReady) {
+      let state = 'idle';
+      let startTime = 0;
+      let timer = null;
+
+      stage.innerHTML = `
+        <button id="rt-pad" type="button" class="flex h-56 w-full max-w-md flex-col items-center justify-center rounded-2xl border border-[#d8d0c2] bg-[#fbf8f3] p-6 text-center">
+          <div id="rt-title" class="text-lg font-bold">Tap to Start</div>
+          <div id="rt-sub" class="mt-1 text-xs text-[#5c6670]">Wait for green, then tap fast.</div>
+        </button>
+      `;
+
+      const pad = stage.querySelector('#rt-pad');
+      const title = stage.querySelector('#rt-title');
+      const sub = stage.querySelector('#rt-sub');
+
+      function arm() {
+        state = 'waiting';
+        pad.style.background = '#f7f3e3';
+        title.textContent = 'Wait for green...';
+        sub.textContent = 'Do not tap early.';
+        timer = setTimeout(() => {
+          state = 'go';
+          startTime = performance.now();
+          pad.style.background = '#6aaa64';
+          pad.style.color = '#ffffff';
+          title.textContent = 'TAP NOW!';
+          sub.textContent = '';
+        }, 1200 + Math.random() * 2000);
+      }
+
+      pad.addEventListener('click', () => {
+        if (state === 'idle' || state === 'done') {
+          pad.style.color = '#1e242b';
+          arm();
+        } else if (state === 'waiting') {
+          clearTimeout(timer);
+          state = 'done';
+          pad.style.background = '#f8eceb';
+          title.textContent = 'Too early!';
+          sub.textContent = 'Tap to try again.';
+        } else if (state === 'go') {
+          const ms = Math.round(performance.now() - startTime);
+          state = 'done';
+          pad.style.background = '#eaf1f6';
+          pad.style.color = '#1e242b';
+          title.textContent = `${ms} ms`;
+          sub.textContent = 'Tap to play again.';
+        }
+      });
+
+      if (typeof onCleanupReady === 'function') {
+        onCleanupReady(() => clearTimeout(timer));
+      }
+    }
+
+    function launchMemoryMatch(stage) {
+      const THEMES = {
+        fruits: {
+          label: 'Fruits',
+          items: ['🍎', '🍋', '🍇', '🍓', '🍒', '🥝', '🍑', '🍍', '🍉', '🥥', '🥭', '🫐']
+        },
+        animals: {
+          label: 'Animals',
+          items: ['🐶', '🐱', '🦊', '🐻', '🐼', '🐨', '🐸', '🐯', '🦁', '🐮', '🐙', '🦉']
+        },
+        space: {
+          label: 'Space',
+          items: ['🌙', '☀️', '⭐', '🪐', '🚀', '👽', '☄️', '🛸', '🌍', '🌌', '🛰️', '🔭']
+        },
+        shapes: {
+          label: 'Shapes',
+          items: ['◆', '●', '▲', '■', '★', '♥', '♣', '♠', '✚', '❖', '⬟', '⬢']
+        }
+      };
+
+      let themeKey = 'fruits';
+      let pairCount = 6;
+      let deck = [];
+      let flipped = [];
+      let matched = new Set();
+      let moves = 0;
+      let locked = false;
+
+      stage.innerHTML = `
+        <div class="flex w-full max-w-md flex-col gap-3 rounded-2xl border border-[#d8d0c2] bg-[#fbf8f3] p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select id="mm-theme" class="rounded-lg border border-[#d8d0c2] bg-[#f4efe6] px-2 py-1 text-xs font-bold text-[#1e242b]">
+                <option value="fruits">Fruits</option>
+                <option value="animals">Animals</option>
+                <option value="space">Space</option>
+                <option value="shapes">Shapes</option>
+              </select>
+              <select id="mm-pairs" class="rounded-lg border border-[#d8d0c2] bg-[#f4efe6] px-2 py-1 text-xs font-bold text-[#1e242b]">
+                <option value="6">6 Pairs</option>
+                <option value="8">8 Pairs</option>
+                <option value="10">10 Pairs</option>
+                <option value="12">12 Pairs</option>
+              </select>
+            </div>
+            <button id="mm-shuffle" type="button" class="rounded-lg border border-[#d8d0c2] bg-[#efe9de] px-2.5 py-1 text-xs font-bold text-[#1e242b] hover:bg-[#e3dccf]">
+              Shuffle
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs font-bold text-[#5c6670]">
+            <span id="mm-status">Match all ${pairCount} pairs</span>
+            <span id="mm-moves" class="font-mono">Moves: 0</span>
+          </div>
+          <div id="mm-grid" class="grid grid-cols-4 gap-2"></div>
+        </div>
+      `;
+
+      const themeSelect = stage.querySelector('#mm-theme');
+      const pairsSelect = stage.querySelector('#mm-pairs');
+      const shuffleBtn = stage.querySelector('#mm-shuffle');
+      const grid = stage.querySelector('#mm-grid');
+      const status = stage.querySelector('#mm-status');
+      const movesEl = stage.querySelector('#mm-moves');
+
+      function buildDeck() {
+        const source = THEMES[themeKey].items.slice(0, pairCount);
+        deck = [...source, ...source].sort(() => Math.random() - 0.5);
+        flipped = [];
+        matched = new Set();
+        moves = 0;
+        locked = false;
+        movesEl.textContent = 'Moves: 0';
+        status.textContent = `Match all ${pairCount} pairs`;
+        render();
+      }
+
+      function render() {
+        grid.innerHTML = '';
+        deck.forEach((sym, idx) => {
+          const isOpen = flipped.includes(idx) || matched.has(idx);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'flex h-16 items-center justify-center rounded-xl border border-[#d8d0c2] text-2xl font-bold transition';
+          btn.style.background = matched.has(idx) ? '#ebf3ee' : isOpen ? '#fbf8f3' : '#efe9de';
+          btn.textContent = isOpen ? sym : '•';
+          btn.addEventListener('click', () => {
+            if (locked || isOpen) return;
+            flipped.push(idx);
+            render();
+            if (flipped.length === 2) {
+              moves += 1;
+              movesEl.textContent = `Moves: ${moves}`;
+              const [a, b] = flipped;
+              if (deck[a] === deck[b]) {
+                matched.add(a);
+                matched.add(b);
+                flipped = [];
+                if (matched.size === deck.length) {
+                  status.textContent = `Completed in ${moves} moves!`;
+                }
+                render();
+              } else {
+                locked = true;
+                setTimeout(() => {
+                  flipped = [];
+                  locked = false;
+                  render();
+                }, 650);
+              }
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      themeSelect.addEventListener('change', () => {
+        themeKey = themeSelect.value;
+        buildDeck();
+      });
+
+      pairsSelect.addEventListener('change', () => {
+        pairCount = Number(pairsSelect.value) || 6;
+        buildDeck();
+      });
+
+      shuffleBtn.addEventListener('click', buildDeck);
+
+      buildDeck();
+    }
+
+    function launchTicTacToe(stage) {
+      let board = Array(9).fill('');
+      let gameOver = false;
+
+      const LINES = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+      ];
+
+      function checkWinner(b) {
+        for (const [a, c, d] of LINES) {
+          if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+        }
+        return b.every(Boolean) ? 'draw' : null;
+      }
+
+      stage.innerHTML = `
+        <div class="flex w-full max-w-xs flex-col items-center gap-3 rounded-2xl border border-[#d8d0c2] bg-[#fbf8f3] p-4">
+          <div id="ttt-status" class="text-sm font-bold text-[#1e242b]">Your turn (X)</div>
+          <div id="ttt-board" class="grid w-full grid-cols-3 gap-2"></div>
+          <button id="ttt-reset" type="button" class="rounded-lg border border-[#d8d0c2] bg-[#efe9de] px-3 py-1.5 text-xs font-bold text-[#1e242b]">
+            New Match
+          </button>
+        </div>
+      `;
+
+      const statusEl = stage.querySelector('#ttt-status');
+      const boardEl = stage.querySelector('#ttt-board');
+      const resetBtn = stage.querySelector('#ttt-reset');
+
+      function botMove() {
+        const empty = board.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+        if (!empty.length) return;
+        const pick = empty[Math.floor(Math.random() * empty.length)];
+        board[pick] = 'O';
+      }
+
+      function render() {
+        boardEl.innerHTML = '';
+        board.forEach((cell, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'flex h-20 items-center justify-center rounded-xl border border-[#d8d0c2] bg-[#f4efe6] text-2xl font-extrabold text-[#1e242b]';
+          btn.textContent = cell;
+          btn.addEventListener('click', () => {
+            if (gameOver || board[idx]) return;
+            board[idx] = 'X';
+            let res = checkWinner(board);
+            if (!res) {
+              botMove();
+              res = checkWinner(board);
+            }
+            if (res === 'X') {
+              statusEl.textContent = 'You win!';
+              gameOver = true;
+            } else if (res === 'O') {
+              statusEl.textContent = 'Bot wins!';
+              gameOver = true;
+            } else if (res === 'draw') {
+              statusEl.textContent = 'Draw game!';
+              gameOver = true;
+            } else {
+              statusEl.textContent = 'Your turn (X)';
+            }
+            render();
+          });
+          boardEl.appendChild(btn);
+        });
+      }
+
+      resetBtn.addEventListener('click', () => {
+        board = Array(9).fill('');
+        gameOver = false;
+        statusEl.textContent = 'Your turn (X)';
+        render();
+      });
+
+      render();
+    }
+
+    function launchAimClicker(stage, onCleanupReady) {
+      let duration = 15;
+      let timeLeft = duration;
+      let score = 0;
+      let running = false;
+      let countdownId = null;
+
+      stage.innerHTML = `
+        <div class="flex w-full max-w-md flex-col gap-3 rounded-2xl border border-[#d8d0c2] bg-[#fbf8f3] p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1" id="ac-durations">
+              ${[10, 15, 30, 45, 60].map((s) => `
+                <button type="button" data-sec="${s}" class="ac-dur rounded-md px-2 py-1 text-xs font-bold ${s === duration ? 'bg-[#1e242b] text-[#fbf8f3]' : 'border border-[#d8d0c2] bg-[#efe9de] text-[#1e242b]'}">${s}s</button>
+              `).join('')}
+            </div>
+            <div class="font-mono text-xs font-bold text-[#1e242b]">
+              <span id="ac-score">Hits: 0</span> · <span id="ac-time">${duration}s</span>
+            </div>
+          </div>
+          <div id="ac-arena" class="relative h-64 w-full overflow-hidden rounded-xl border border-[#d8d0c2] bg-[#f4efe6]">
+            <button id="ac-target" type="button" class="absolute hidden h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#1e242b] bg-[#6aaa64] text-xs font-extrabold text-white"></button>
+            <div id="ac-overlay" class="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center">
+              <div id="ac-summary" class="text-sm font-bold text-[#1e242b]">Hit as many targets as you can.</div>
+              <button id="ac-start" type="button" class="rounded-lg bg-[#1e242b] px-4 py-2 text-xs font-bold text-[#fbf8f3]">Start ${duration}s</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const scoreEl = stage.querySelector('#ac-score');
+      const timeEl = stage.querySelector('#ac-time');
+      const arenaEl = stage.querySelector('#ac-arena');
+      const targetEl = stage.querySelector('#ac-target');
+      const overlayEl = stage.querySelector('#ac-overlay');
+      const summaryEl = stage.querySelector('#ac-summary');
+      const startBtn = stage.querySelector('#ac-start');
+
+      function moveTarget() {
+        const pad = 28;
+        const w = Math.max(80, arenaEl.clientWidth - pad * 2);
+        const h = Math.max(80, arenaEl.clientHeight - pad * 2);
+        targetEl.style.left = `${pad + Math.random() * w}px`;
+        targetEl.style.top = `${pad + Math.random() * h}px`;
+      }
+
+      function stopGame() {
+        running = false;
+        clearInterval(countdownId);
+        countdownId = null;
+        targetEl.classList.add('hidden');
+        overlayEl.classList.remove('hidden');
+        summaryEl.textContent = `Final score: ${score} hits in ${duration}s.`;
+        startBtn.textContent = `Play ${duration}s Again`;
+      }
+
+      function startGame() {
+        clearInterval(countdownId);
+        score = 0;
+        timeLeft = duration;
+        running = true;
+        scoreEl.textContent = 'Hits: 0';
+        timeEl.textContent = `${timeLeft}s`;
+        overlayEl.classList.add('hidden');
+        targetEl.classList.remove('hidden');
+        moveTarget();
+
+        countdownId = setInterval(() => {
+          timeLeft -= 1;
+          timeEl.textContent = `${Math.max(0, timeLeft)}s`;
+          if (timeLeft <= 0) stopGame();
+        }, 1000);
+      }
+
+      stage.querySelectorAll('.ac-dur').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (running) return;
+          duration = Number(btn.dataset.sec) || 15;
+          timeLeft = duration;
+          timeEl.textContent = `${duration}s`;
+          startBtn.textContent = `Start ${duration}s`;
+          stage.querySelectorAll('.ac-dur').forEach((b) => {
+            const active = Number(b.dataset.sec) === duration;
+            b.className = `ac-dur rounded-md px-2 py-1 text-xs font-bold ${active ? 'bg-[#1e242b] text-[#fbf8f3]' : 'border border-[#d8d0c2] bg-[#efe9de] text-[#1e242b]'}`;
+          });
+        });
+      });
+
+      targetEl.addEventListener('click', () => {
+        if (!running) return;
+        score += 1;
+        scoreEl.textContent = `Hits: ${score}`;
+        moveTarget();
+      });
+
+      startBtn.addEventListener('click', startGame);
+
+      if (typeof onCleanupReady === 'function') {
+        onCleanupReady(() => {
+          running = false;
+          clearInterval(countdownId);
+        });
+      }
+    }
+
+    function launchTriviaQuiz(stage, onCleanupReady) {
+      const QUESTIONS = [
+        { q: 'What is the capital of France?', options: ['London', 'Paris', 'Berlin', 'Madrid'], answer: 1 },
+        { q: 'How many continents are there in the world?', options: ['5', '6', '7', '8'], answer: 2 },
+        { q: 'Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Saturn'], answer: 1 },
+        { q: 'What is the largest ocean on Earth?', options: ['Atlantic Ocean', 'Indian Ocean', 'Arctic Ocean', 'Pacific Ocean'], answer: 3 },
+        { q: 'How many days are in a leap year?', options: ['365', '366', '364', '360'], answer: 1 },
+        { q: 'Which gas do plants absorb from the air to make food?', options: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Helium'], answer: 2 },
+        { q: 'What is the longest river in the world?', options: ['Amazon', 'Nile', 'Yangtze', 'Danube'], answer: 1 },
+        { q: 'Which instrument has 88 keys on a standard model?', options: ['Violin', 'Guitar', 'Piano', 'Flute'], answer: 2 },
+        { q: 'What is the smallest prime number?', options: ['0', '1', '2', '3'], answer: 2 },
+        { q: 'Which country is famous for the pyramids of Giza?', options: ['Greece', 'Mexico', 'Egypt', 'Peru'], answer: 2 },
+        { q: 'What is the chemical symbol for gold?', options: ['Go', 'Gd', 'Au', 'Ag'], answer: 2 },
+        { q: 'Which continent is Egypt located in?', options: ['Asia', 'Africa', 'Europe', 'South America'], answer: 1 },
+        { q: 'How many sides does a hexagon have?', options: ['5', '6', '7', '8'], answer: 1 },
+        { q: 'Which planet is closest to the Sun?', options: ['Mercury', 'Venus', 'Earth', 'Mars'], answer: 0 },
+        { q: 'What is the boiling point of water at sea level?', options: ['90°C', '95°C', '100°C', '120°C'], answer: 2 },
+        { q: 'Which language has the most native speakers?', options: ['English', 'Spanish', 'Mandarin', 'Hindi'], answer: 2 }
+      ];
+
+      let mode = 'solo'; // 'solo' | 'host' | 'join'
+      let secondsPerQ = 15;
+      let totalQuestions = 5;
+      let roomCode = '';
+      let peer = null;
+      let conn = null;
+      let peerStatus = 'Disconnected';
+      let destroyed = false;
+
+      let roundQuestions = [];
+      let qIndex = 0;
+      let myScore = 0;
+      let friendScore = 0;
+      let myAnswered = false;
+      let friendAnswered = false;
+      let timeLeft = secondsPerQ;
+      let timerId = null;
+      let advanceTimerId = null;
+      let roundToken = 0;
+      let phase = 'setup'; // 'setup' | 'playing' | 'summary'
+
+      function makeRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = 'HUB';
+        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function clearTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        if (advanceTimerId) {
+          clearTimeout(advanceTimerId);
+          advanceTimerId = null;
+        }
+      }
+
+      function setPeerStatus(msg) {
+        peerStatus = msg;
+        const el = stage.querySelector('#tq-peer-status');
+        if (el) el.textContent = msg;
+      }
+
+      function cleanupPeer() {
+        if (conn) {
+          try {
+            conn.close();
+          } catch (_) {}
+          conn = null;
+        }
+        if (peer) {
+          try {
+            peer.destroy();
+          } catch (_) {}
+          peer = null;
+        }
+      }
+
+      function sendPeer(payload) {
+        if (!conn || !conn.open) return;
+        try {
+          conn.send(payload);
+        } catch (_) {}
+      }
+
+      function attachConnListeners(activeConn) {
+        conn = activeConn;
+        conn.on('open', () => {
+          setPeerStatus(`Connected to friend (${roomCode})`);
+          if (mode === 'host' && phase === 'playing') {
+            sendPeer({
+              type: 'start',
+              secondsPerQ,
+              questions: roundQuestions
+            });
+          }
+        });
+        conn.on('data', (data) => {
+          if (!data || typeof data !== 'object') return;
+          if (data.type === 'start' && mode === 'join') {
+            secondsPerQ = Number(data.secondsPerQ) || 15;
+            roundQuestions = Array.isArray(data.questions) ? data.questions : [];
+            totalQuestions = roundQuestions.length || 5;
+            beginRound(roundQuestions, false);
+          } else if (data.type === 'score') {
+            friendScore = Number(data.score) || 0;
+            friendAnswered = Boolean(data.answered);
+            updateScoreboard();
+          }
+        });
+        conn.on('close', () => {
+          setPeerStatus('Friend disconnected.');
+        });
+        conn.on('error', () => {
+          setPeerStatus('Connection error.');
+        });
+      }
+
+      function setupPeerConnection(nextMode, customCode) {
+        cleanupPeer();
+        mode = nextMode;
+        if (typeof Peer === 'undefined') {
+          setPeerStatus('PeerJS failed to load.');
+          return;
+        }
+
+        if (mode === 'host') {
+          roomCode = (customCode || makeRoomCode()).toUpperCase();
+          setPeerStatus(`Creating room ${roomCode}...`);
+          peer = new Peer(`gamehub-tq-${roomCode}`);
+          peer.on('open', () => {
+            setPeerStatus(`Waiting for friend · Code: ${roomCode}`);
+            renderSetup();
+          });
+          peer.on('connection', (incoming) => {
+            attachConnListeners(incoming);
+          });
+          peer.on('error', (err) => {
+            setPeerStatus(`Host error: ${err.type || 'failed'}`);
+          });
+        } else if (mode === 'join') {
+          roomCode = (customCode || '').trim().toUpperCase();
+          if (!roomCode) {
+            setPeerStatus('Enter a room code first.');
             return;
           }
-          const guess = currentGuess;
-          const ev = evaluateGuess(gue
+          setPeerStatus(`Joining ${roomCode}...`);
+          peer = new Peer();
+          peer.on('open', () => {
+            const outgoing = peer.connect(`gamehub-tq-${roomCode}`, { reliable: true });
+            attachConnListeners(outgoing);
+          });
+          peer.on('error', (err) => {
+            setPeerStatus(`Join error: ${err.type || 'failed'}`);
+          });
+        }
+      }
+
+      function buildRoundQuestions(count) {
+        const picked = [];
+        const pool = shuffleArray(QUESTIONS);
+        for (let i = 0; i < count; i++) {
+          const base = pool[i % pool.length];
+          const optionPairs = base.options.map((text, idx) => ({ text, isCorrect: idx === base.answer }));
+          const shuffledOpts = shuffleArray(optionPairs);
+          picked.push({
+            q: base.q,
+            options: shuffledOpts.map((o) => o.text),
+            answer: shuffledOpts.findIndex((o) => o.isCorrect)
+          });
+        }
+        return picked;
+      }
+
+      function updateScoreboard() {
+        const myEl = stage.querySelector('#tq-my-score');
+        const frEl = stage.querySelector('#tq-friend-score');
+        if (myEl) myEl.textContent = `You: ${myScore}`;
+        if (frEl) {
+          if (mode === 'solo') {
+            frEl.classList.add('hidden');
+          } else {
+            frEl.classList.remove('hidden');
+            frEl.textContent = `Friend: ${friendScore}${friendAnswered ? ' ✓' : ''}`;
+          }
+        }
+      }
+
+      function renderSetup() {
+        clearTimer();
+        phase = 'setup';
+        if (!roomCode) roomCode = makeRoomCode();
+
+        stage.innerHTML = `
+          <div class="flex w-full max-w-md flex-col gap-3 rounded-2xl border border-[#d8d0c2] bg-[#fbf8f3] p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-[#1e242b]">Trivia Setup</span>
+              <span class="font-mono text-[11px] text-[#5c6670]">PeerJS Ready</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="tq-mode-solo" type="button" class="rounded-lg px-2 py-2 text-xs font-bold ${mode === 'solo' ? 'bg-[#1e242b] text-[#fbf8f3]' : 'border border-[#d8d0c2] bg-[#efe9de] text-[#1e242b]'}">
+                Single Player
+              </button>
+              <button id="tq-mode-host" type="button" class="rounded-lg px-2 py-2 text-xs font-bold ${mode === 'host' ? 'bg-[#1e242b] text-[#fbf8f3]' : 'border border-[#d8d0c2] bg-[#efe9de] text-[#1e242b]'}">
+                Host Room
+              </button>
+              <button id="tq-mode-join" type="button" class="rounded-lg px-2 py-2 text-xs font-bold ${mode === 'join' ? 'bg-[#1e242b] text-[#fbf8f3]' : 'border border-[#d8d0c2] bg-[#efe9de] text-[#1e242b]'}">
+                Join Code
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1 text-xs font-bold text-[#5c6670]">
+                <span>Seconds / Question</span>
+                <select id="tq-sec" class="rounded-lg border border-[#d8d0c2] bg-[#f4efe6] px-2.5 py-2 text-xs font-bold text-[#1e242b]">
+                  <option value="5" ${secondsPerQ === 5 ? 'selected' : ''}>5s</option>
+                  <option value="10" ${secondsPerQ === 10 ? 'selected' : ''}>10s</option>
+                  <option value="15" ${secondsPerQ === 15 ? 'selected' : ''}>15s</option>
+                  <option value="20" ${secondsPerQ === 20 ? 'selected' : ''}>20s</option>
+                  <option value="30" ${secondsPerQ === 30 ? 'selected' : ''}>30s</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1 text-xs font-bold text-[#5c6670]">
+                <span>Questions in Round</span>
+                <select id="tq-count-select" class="rounded-lg border border-[#d8d0c2] bg-[#f4efe6] px-2.5 py-2 text-xs font-bold text-[#1e242b]">
+                  <option value="3" ${totalQuestions === 3 ? 'selected' : ''}>3 Questions</option>
+                  <option value="5" ${totalQuestions === 5 ? 'selected' : ''}>5 Questions</option>
+                  <option value="8" ${totalQuestions === 8 ? 'selected' : ''}>8 Questions</option>
+                  <option value="10" ${totalQuestions === 10 ? 'selected' : ''}>10 Questions</option>
+                  <option value="15" ${totalQuestions === 15 ? 'selected' : ''}>15 Questions</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="tq-peer-box" class="${mode === 'solo' ? 'hidden' : ''} flex flex-col gap-2 rounded-xl border border-[#d8d0c2] bg-[#f4efe6] p-3">
+              <div class="flex items-center gap-2">
+                <input id="tq-code-input" type="text" value="${roomCode}" maxlength="10" placeholder="ROOM CODE" class="font-mono w-full rounded-lg border border-[#d8d0c2] bg-[#fbf8f3] px-3 py-1.5 text-xs font-bold uppercase text-[#1e242b]" />
+                <button id="tq-peer-action" type="button" class="rounded-lg border border-[#1e242b] bg-[#fbf8f3] px-3 py-1.5 text-xs font-bold text-[#1e242b]">
+                  ${mode === 'host' ? 'Create' : 'Connect'}
+                </button>
+              </div>
+              <div id="tq-peer-status" class="font-mono text-[11px] text-[#5c6670]">${peerStatus}</div>
+            </div>
+
+            <button id="tq-play-btn" type="button" class="rounded-xl bg-[#6aaa64] px-4 py-2.5 text-sm font-extrabold text-white hover:opacity-95">
+              ${mode === 'join' ? 'Wait for Host / Play' : 'Play Game'}
+            </button>
+          </div>
+        `;
+
+        const secSelect = stage.querySelector('#tq-sec');
+        const countSelect = stage.querySelector('#tq-count-select');
+        const codeInput = stage.querySelector('#tq-code-input');
+
+        secSelect.addEventListener('change', () => { secondsPerQ = Number(secSelect.value) || 15; });
+        countSelect.addEventListener('change', () => { totalQuestions = Number(countSelect.value) || 5; });
+
+        stage.querySelector('#tq-mode-solo').addEventListener('click', () => {
+          cleanupPeer();
+          mode = 'solo';
+          peerStatus = 'Single player selected.';
+          renderSetup();
+        });
+        stage.querySelector('#tq-mode-host').addEventListener('click', () => {
+          setupPeerConnection('host', roomCode);
+          renderSetup();
+        });
+        stage.querySelector('#tq-mode-join').addEventListener('click', () => {
+          mode = 'join';
+          peerStatus = 'Enter host room code and tap Connect.';
+          renderSetup();
+        });
+
+        const peerAction = stage.querySelector('#tq-peer-action');
+        if (peerAction) {
+          peerAction.addEventListener('click', () => {
+            setupPeerConnection(mode, codeInput ? codeInput.value : '');
+          });
+        }
+
+        stage.querySelector('#tq-play-btn').addEventListener('click', () => {
+          secondsPerQ = Number(secSelect.value) || 15;
+          totalQuestions = Number(countSelect.value) || 5;
+          if (mode === 'join' && roundQuestions.length === 0) {
+            if (codeInput && codeInput.value.trim() && (!peer || peer.destroyed)) {
+              setupPeerConnection('join', codeInput.value.trim());
+            }
+            showToast('Waiting for host to start the round...');
+            return;
+          }
+          const qs = buildRoundQuestions(totalQuestions);
+          if (mode === 'host') {
+            sendPeer({ type: 'start', secondsPerQ, questions: qs });
+          }
+          beginRound(qs, true);
+        });
+      }
+
+      function beginRound(qs, isLocalStart) {
+        clearTimer();
+        roundToken += 1;
+        roundQuestions = qs;
+        qIndex = 0;
+        myScore = 0;
+        friendScore = 0;
+        phase = 'playing';
+        if (isLocalStart && mode === 'host') {
+          sendPeer({ type: 'score', score: 0, answered: false });
+        }
+        renderQuestion(roundToken);
+      }
+
+      function renderQuestion(expectedToken) {
+        clearTimer();
+        if (destroyed || expectedToken !== roundToken || phase !== 'playing') return;
+        if (qIndex >= roundQuestions.length) {
+          renderSummary();
+          return;
+        }
+
+        const item = roundQuestions[qIndex];
+        myAnswered = false;
+        friendAnswered = false;
+        timeLeft = secondsPerQ;
+
+        stage.innerHTML = `
+          <div class="flex w-full max-w-md flex-col gap-3 rounded-2xl border border-[#d8d0c2] bg-[#fbf8f3] p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#5c6670]">
+              <span class="font-mono">Q ${qIndex + 1}/${roundQuestions.length}</span>
+              <div class="flex items-center gap-2 font-mono">
+                <span id="tq-my-score">You: ${myScore}</span>
+                <span id="tq-friend-score" class="${mode === 'solo' ? 'hidden' : ''}">Friend: ${friendScore}</span>
+                <span id="tq-timer" class="rounded-md border border-[#d8d0c2] bg-[#f4efe6] px-2 py-0.5 text-[#1e242b]">${timeLeft}s</span>
+              </div>
+            </div>
+            <div class="rounded-xl border border-[#d8d0c2] bg-[#f4efe6] p-4 text-sm font-bold text-[#1e242b]">${item.q}</div>
+            <div id="tq-options" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span id="tq-feedback" class="text-xs font-semibold text-[#5c6670]">Pick an answer before time runs out.</span>
+              <button id="tq-setup-btn" type="button" class="rounded-lg border border-[#d8d0c2] bg-[#efe9de] px-2.5 py-1 text-xs font-bold text-[#1e242b]">
+                Setup
+              </button>
+            </div>
+          </div>
+        `;
+
+        const timerEl = stage.querySelector('#tq-timer');
+        const optionsEl = stage.querySelector('#tq-options');
+        const feedbackEl = stage.querySelector('#tq-feedback');
+        updateScoreboard();
+
+        function finishQuestion(chosenIdx) {
+          if (myAnswered) return;
+          myAnswered = true;
+          clearTimer();
+
+          const buttons = Array.from(optionsEl.querySelectorAll('button'));
+          buttons.forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === item.answer) {
+              b.style.background = '#6aaa64';
+              b.style.borderColor = '#6aaa64';
+              b.style.color = '#ffffff';
+            } else if (idx === chosenIdx && chosenIdx !== item.answer) {
+              b.style.background = '#f8eceb';
+              b.style.borderColor = '#c97a74';
+              b.style.color = '#1e242b';
+            }
+          });
+
+          if (chosenIdx === item.answer) {
+            myScore += 1;
+            feedbackEl.textContent = 'Correct!';
+          } else if (chosenIdx === -1) {
+            feedbackEl.textContent = `Time up — ${item.options[item.answer]}.`;
+          } else {
+            feedbackEl.textContent = `Not quite — ${item.options[item.answer]}.`;
+          }
+
+          updateScoreboard();
+          sendPeer({ type: 'score', score: myScore, answered: true });
+
+          const currentToken = roundToken;
+          advanceTimerId = setTimeout(() => {
+            if (destroyed || currentToken !== roundToken || phase !== 'playing') return;
+            qIndex += 1;
+            renderQuestion(currentToken);
+          }, 1100);
+        }
+
+        item.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rounded-xl border border-[#d8d0c2] bg-[#efe9de] px-3 py-2.5 text-left text-xs font-bold text-[#1e242b] transition hover:bg-[#e3dccf]';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => finishQuestion(idx));
+          optionsEl.appendChild(btn);
+        });
+
+        stage.querySelector('#tq-setup-btn').addEventListener('click', renderSetup);
+
+        timerId = setInterval(() => {
+          timeLeft -= 1;
+          if (timerEl) timerEl.textContent = `${Math.max(0, timeLeft)}s`;
+          if (timeLeft <= 0) {
+            finishQuestion(-1);
+          }
+        }, 1000);
+      }
+
+      function renderSummary() {
+        clearTimer();
+        phase = 'summary';
+        const outcome = mode === 'solo'
+          ? `Final Score: ${myScore} / ${roundQuestions.length}`
+          : myScore > friendScore
+            ? `You win! ${myScore} vs ${friendScore}`
+            : myScore < friendScore
+              ? `Friend wins! ${friendScore} vs ${myScore}`
+              : `Tie game! ${myScore} vs ${friendScore}`;
+
+        stage.innerHTML = `
+          <div class="flex w-full max-w-md flex-col items-center gap-3 rounded-2xl border border-[#d8d0c2] bg-[#fbf8f3] p-5 text-center">
+            <div class="font-mono text-xs text-[#5c6670]">ROUND COMPLETE</div>
+            <div class="text-lg font-extrabold text-[#1e242b]">${outcome}</div>
+            <div class="flex gap-2">
+              <button id="tq-replay" type="button" class="rounded-lg bg-[#6aaa64] px-4 py-2 text-xs font-bold text-white">
+                Play Again
+              </button>
+              <button id="tq-back-setup" type="button" class="rounded-lg border border-[#d8d0c2] bg-[#efe9de] px-4 py-2 text-xs font-bold text-[#1e242b]">
+                Change Settings
+              </button>
+            </div>
+          </div>
+        `;
+
+        stage.querySelector('#tq-replay').addEventListener('click', () => {
+          const qs = buildRoundQuestions(totalQuestions);
+          if (mode === 'host') sendPeer({ type: 'start', secondsPerQ, questions: qs });
+          beginRound(qs, true);
+        });
+        stage.querySelector('#tq-back-setup').addEventListener('click', renderSetup);
+      }
+
+      if (typeof onCleanupReady === 'function') {
+        onCleanupReady(() => {
+          destroyed = true;
+          clearTimer();
+          cleanupPeer();
+        });
+      }
+
+      renderSetup();
+    }
+
+    restartBtn.addEventListener('click', () => {
+      if (activeGame) openGame(activeGame);
+    });
+    closeBtn.addEventListener('click', closeModal);
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
