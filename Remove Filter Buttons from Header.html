@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yari — Game Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --surface: #efe9de;
+      --elevated: #fbf8f3;
+      --text: #2c241e;
+      --muted: #6f6257;
+      --border: #dfd5c5;
+      --accent: #b56547;
+      --accent-dark: #974f35;
+      --good: #2f7d4f;
+      --good-bg: #e3f2e8;
+      --bad: #b23a3a;
+      --bad-bg: #f9e4e4;
+      --shadow: 0 6px 20px rgba(44, 36, 30, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button,
+    .filter-btn,
+    .game-card,
+    .modal-close,
+    .btn,
+    .reaction-box,
+    .mem-card,
+    .ttt-cell,
+    .aim-target,
+    .seg-btn,
+    .trivia-opt,
+    .modal-header,
+    .memory-grid,
+    .ttt-grid,
+    .aim-arena {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus,
+    .filter-btn:focus,
+    .game-card:focus,
+    .modal-close:focus,
+    .btn:focus,
+    .reaction-box:focus,
+    .mem-card:focus,
+    .ttt-cell:focus,
+    .aim-target:focus,
+    .seg-btn:focus,
+    .trivia-opt:focus {
+      outline: none;
+    }
+
+    button:focus-visible,
+    .filter-btn:focus-visible,
+    .game-card:focus-visible,
+    .modal-close:focus-visible,
+    .btn:focus-visible,
+    .reaction-box:focus-visible,
+    .mem-card:focus-visible,
+    .ttt-cell:focus-visible,
+    .aim-target:focus-visible,
+    .seg-btn:focus-visible,
+    .trivia-opt:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    input,
+    textarea,
+    select {
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    /* Header */
+    .hub-header {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: #e7dfd1;
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      color: var(--elevated);
+      border-color: var(--text);
+    }
+
+    /* Game Grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      border-color: var(--accent);
+    }
+
+    .game-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .game-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .game-cat {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .game-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .game-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .play-pill {
+      align-self: flex-start;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    .game-card:hover .play-pill {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--elevated);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 36, 30, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(44, 36, 30, 0.25);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border-color: var(--bad);
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    /* Shared Game Controls */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--elevated);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .btn-dark {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--elevated);
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      opacity: 0.92;
+      background: var(--text);
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .muted-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .feedback-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .feedback-box.good {
+      background: var(--good-bg);
+      border-color: #9cc9ad;
+      color: var(--good);
+    }
+
+    .feedback-box.bad {
+      background: var(--bad-bg);
+      border-color: #dfa3a3;
+      color: var(--bad);
+    }
+
+    /* #002 Reaction Tap */
+    .reaction-box {
+      height: 220px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease, color 0.12s ease;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .reaction-box.waiting {
+      background: #c95848;
+      border-color: #a94436;
+      color: #fff;
+    }
+
+    .reaction-box.go {
+      background: #2f7d4f;
+      border-color: #24633e;
+      color: #fff;
+    }
+
+    /* #003 Memory Match */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .mem-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 1.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      color: var(--muted);
+    }
+
+    .mem-card:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .mem-card.flipped {
+      background: var(--elevated);
+      border-color: var(--accent);
+      color: var(--text);
+      transform: scale(1.03);
+    }
+
+    .mem-card.matched {
+      background: var(--good-bg);
+      border-color: #9cc9ad;
+      color: var(--good);
+      cursor: default;
+    }
+
+    /* #004 Tic-Tac-Toe */
+    .ttt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 300px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .ttt-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease;
+    }
+
+    .ttt-cell:hover:not(:disabled) {
+      background: #e5dccd;
+    }
+
+    .ttt-cell.x {
+      color: var(--accent);
+    }
+
+    .ttt-cell.o {
+      color: #2f5e7d;
+    }
+
+    /* #005 Aim Clicker */
+    .aim-arena {
+      position: relative;
+      height: 260px;
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .aim-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      text-align: center;
+      background: rgba(244, 239, 230, 0.92);
+    }
+
+    .aim-target {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 3px solid var(--elevated);
+      background: var(--accent);
+      color: var(--elevated);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(44, 36, 30, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .aim-target:active {
+      transform: scale(0.9);
+    }
+
+    /* #006 Trivia Quiz */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--elevated);
+    }
+
+    .setup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .room-code-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-align: center;
+      background: var(--elevated);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 10px;
+      color: var(--accent);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s linear;
+    }
+
+    .trivia-question {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .trivia-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .trivia-opt {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .trivia-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #e9e1d4;
+    }
+
+    .trivia-opt.correct {
+      background: var(--good-bg);
+      border-color: var(--good);
+      color: var(--good);
+    }
+
+    .trivia-opt.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .scoreboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .score-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .score-chip.me {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--elevated);
+    }
+
+    /* #007 Classic Snake */
+    .snake-board-wrap {
+      display: flex;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      touch-action: none;
+    }
+
+    .snake-canvas {
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      border: 2px solid #9ea68c;
+      background: #c7d1b0;
+      image-rendering: pixelated;
+    }
+
+    .snake-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 8px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .snake-dpad-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 0 rgba(44, 36, 30, 0.08);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .snake-dpad-btn:active {
+      transform: translateY(1px);
+      background: #e2d9c9;
+    }
+
+    @media (max-width: 480px) {
+      .seg-group {
+        grid-template-columns: 1fr;
+      }
+      .hub-header {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hub-header">
+      <div class="brand">
+        <div class="brand-badge">7</div>
+        <div>
+          <h1>Game Hub</h1>
+          <p>Yari · 7 Playable Games</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div id="game-grid" class="game-grid"></div>
+    </main>
+  </div>
+
+  <!-- Game Modal -->
+  <div id="game-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="modal-id" class="game-id">#001</span>
+          <h2 id="modal-title" class="modal-title">Game</h2>
+        </div>
+        <button id="modal-close" type="button" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Global Cleanup Registry for active game timers/peers ---
+      let activeCleanup = null;
+
+      function runCleanup() {
+        if (typeof activeCleanup === 'function') {
+          try {
+            activeCleanup();
+          } catch (err) {
+            console.warn('Cleanup error:', err);
+          }
+          activeCleanup = null;
+        }
+      }
+
+      // --- Game Registry (7 Playable Games Only) ---
+      const PLAYABLE_GAMES = [
+        {
+          id: 1,
+          title: 'Number Guesser',
+          category: 'Logic',
+          desc: 'Find the secret number (1–100) in as few tries as possible with Higher/Lower hints.',
+          playable: true
+        },
+        {
+          id: 2,
+          title: 'Reaction Tap',
+          category: 'Arcade',
+          desc: 'Tap the box the instant it turns green. Measures reaction speed in ms and tracks your best.',
+          playable: true
+        },
+        {
+          id: 3,
+          title: 'Memory Match',
+          category: 'Memory',
+          desc: 'Flip cards and match all 8 emoji pairs in as few moves as you can.',
+          playable: true
+        },
+        {
+          id: 4,
+          title: 'Tic-Tac-Toe',
+          category: 'Board',
+          desc: 'Classic 3×3 grid against a smart bot that tries to win and block.',
+          playable: true
+        },
+        {
+          id: 5,
+          title: 'Aim Clicker',
+          category: 'Arcade',
+          desc: 'Click moving targets before time runs out. Choose 10s, 15s, or 30s rounds.',
+          playable: true
+        },
+        {
+          id: 6,
+          title: 'Trivia Quiz',
+          category: 'Quiz',
+          desc: '1,000+ randomized questions with custom timers (5–30s), 3–100 questions, and PeerJS multiplayer.',
+          playable: true
+        },
+        {
+          id: 7,
+          title: 'Classic Snake',
+          category: 'Retro',
+          desc: 'Old-school Nokia-style snake. Eat food, grow longer, avoid walls and yourself.',
+          playable: true
+        }
+      ];
+
+      let currentFilter = 'all';
+
+      const gridEl = document.getElementById('game-grid');
+      const modalEl = document.getElementById('game-modal');
+      const modalIdEl = document.getElementById('modal-id');
+      const modalTitleEl = document.getElementById('modal-title');
+      const modalBodyEl = document.getElementById('modal-body');
+      const modalCloseBtn = document.getElementById('modal-close');
+
+      function formatId(id) {
+        return '#' + String(id).padStart(3, '0');
+      }
+
+      function renderGrid() {
+        if (!gridEl) return;
+        const list = PLAYABLE_GAMES;
+
+        gridEl.innerHTML = '';
+        list.forEach((game) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'game-card';
+          card.innerHTML = `
+            <div>
+              <div class="game-card-top">
+                <span class="game-id">${formatId(game.id)}</span>
+                <span class="game-cat">${game.category}</span>
+              </div>
+              <div class="game-title" style="margin-top: 12px;">${game.title}</div>
+              <div class="game-desc">${game.desc}</div>
+            </div>
+            <span class="play-pill">Play &rarr;</span>
+          `;
+          card.addEventListener('click', () => openGame(game));
+          gridEl.appendChild(card);
+        });
+      }
+
+      function closeModal() {
+        runCleanup();
+        if (modalEl) modalEl.classList.remove('open');
+        if (modalBodyEl) modalBodyEl.innerHTML = '';
+      }
+
+      function openGame(game) {
+        if (!game || !modalEl || !modalBodyEl) return;
+        runCleanup();
+        modalIdEl.textContent = formatId(game.id);
+        modalTitleEl.textContent = game.title;
+        modalBodyEl.innerHTML = '';
+        modalEl.classList.add('open');
+
+        if (game.id === 1) launchNumberGuesser(modalBodyEl);
+        else if (game.id === 2) launchReactionTap(modalBodyEl);
+        else if (game.id === 3) launchMemoryMatch(modalBodyEl);
+        else if (game.id === 4) launchTicTacToe(modalBodyEl);
+        else if (game.id === 5) launchAimClicker(modalBodyEl);
+        else if (game.id === 6) launchTriviaQuiz(modalBodyEl);
+        else if (game.id === 7) launchSnake(modalBodyEl, modalCloseBtn);
+      }
+
+      if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
+      if (modalEl) {
+        modalEl.addEventListener('click', (e) => {
+          if (e.target === modalEl) closeModal();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalEl && modalEl.classList.contains('open')) {
+          closeModal();
+        }
+      });
+
+      // =========================================================
+      // #001 Number Guesser
+      // =========================================================
+      function launchNumberGuesser(container) {
+        let secret = 0;
+        let attempts = 0;
+        let finished = false;
+
+        function reset() {
+          secret = Math.floor(Math.random() * 100) + 1;
+          attempts = 0;
+          finished = false;
+          attemptsEl.textContent = '0';
+          inputEl.value = '';
+          inputEl.disabled = false;
+          guessBtn.disabled = false;
+          feedbackEl.className = 'feedback-box';
+          feedbackEl.textContent = 'Pick a number between 1 and 100.';
+          inputEl.focus();
+        }
+
+        container.innerHTML = `
+          <div class="stack">
+            <div class="stat-row">
+              <span>Range: 1 – 100</span>
+              <span>Attempts: <span id="ng-attempts">0</span></span>
+            </div>
+            <div id="ng-feedback" class="feedback-box">Pick a number between 1 and 100.</div>
+            <div class="row" style="flex-wrap: nowrap;">
+              <input id="ng-input" class="input" type="number" min="1" max="100" placeholder="Enter your guess..." />
+              <button id="ng-guess" type="button" class="btn btn-primary" style="flex-shrink:0;">Guess</button>
+            </div>
+            <button id="ng-restart" type="button" class="btn">Restart</button>
+          </div>
+        `;
+
+        const attemptsEl = container.querySelector('#ng-attempts');
+        const feedbackEl = container.querySelector('#ng-feedback');
+        const inputEl = container.querySelector('#ng-input');
+        const guessBtn = container.querySelector('#ng-guess');
+        const restartBtn = container.querySelector('#ng-restart');
+
+        function submitGuess() {
+          if (finished) return;
+          const val = parseInt(inputEl.value, 10);
+          if (isNaN(val) || val < 1 || val > 100) {
+            feedbackEl.className = 'feedback-box bad';
+            feedbackEl.textContent = 'Please enter a valid number from 1 to 100.';
+            return;
+          }
+          attempts += 1;
+          attemptsEl.textContent = String(attempts);
+          if (val === secret) {
+            finished = true;
+            inputEl.disabled = true;
+            guessBtn.disabled = true;
+            feedbackEl.className = 'feedback-box good';
+            feedbackEl.textContent = `Correct! The number was ${secret}. You won in ${attempts} ${attempts === 1 ? 'try' : 'tries'}!`;
+          } else if (val < secret) {
+            feedbackEl.className = 'feedback-box';
+            feedbackEl.textContent = `Higher than ${val} ↑`;
+          } else {
+            feedbackEl.className = 'feedback-box';
+            feedbackEl.textContent = `Lower than ${val} ↓`;
+          }
+          inputEl.select();
+        }
+
+        guessBtn.addEventListener('click', submitGuess);
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') submitGuess();
+        });
+        restartBtn.addEventListener('click', reset);
+
+        reset();
+      }
+
+      // =========================================================
+      // #002 Reaction Tap
+      // =========================================================
+      function launchReactionTap(container) {
+        let state = 'idle'; // idle | waiting | go | done
+        let timeoutId = null;
+        let startTime = 0;
+        let bestTime = null;
+
+        activeCleanup = () => {
+          if (timeoutId) clearTimeout(timeoutId);
+          timeoutId = null;
+        };
+
+        container.innerHTML = `
+          <div class="stack">
+            <div class="stat-row">
+              <span>Last: <span id="rt-last">—</span></span>
+              <span>Best: <span id="rt-best">—</span></span>
+            </div>
+            <div id="rt-box" class="reaction-box">
+              Tap to start<br />
+              <span style="font-size:0.85rem;font-weight:500;opacity:0.85;">Wait for green, then tap fast!</span>
+            </div>
+            <button id="rt-reset" type="button" class="btn">Reset Best Time</button>
+          </div>
+        `;
+
+        const box = container.querySelector('#rt-box');
+        const lastEl = container.querySelector('#rt-last');
+        const bestEl = container.querySelector('#rt-best');
+        const resetBtn = container.querySelector('#rt-reset');
+
+        function startRound() {
+          if (timeoutId) clearTimeout(timeoutId);
+          state = 'waiting';
+          box.className = 'reaction-box waiting';
+          box.textContent = 'Wait for green...';
+          const delay = 1400 + Math.floor(Math.random() * 2800);
+          timeoutId = setTimeout(() => {
+            state = 'go';
+            startTime = performance.now();
+            box.className = 'reaction-box go';
+            box.textContent = 'TAP NOW!';
+          }, delay);
+        }
+
+        box.addEventListener('click', () => {
+          if (state === 'idle' || state === 'done') {
+            startRound();
+          } else if (state === 'waiting') {
+            if (timeoutId) clearTimeout(timeoutId);
+            timeoutId = null;
+            state = 'done';
+            box.className = 'reaction-box';
+            box.innerHTML = 'Too early!<br /><span style="font-size:0.85rem;font-weight:500;">Tap to try again.</span>';
+          } else if (state === 'go') {
+            const elapsed = Math.round(performance.now() - startTime);
+            state = 'done';
+            lastEl.textContent = elapsed + ' ms';
+            if (bestTime === null || elapsed < bestTime) {
+              bestTime = elapsed;
+              bestEl.textContent = bestTime + ' ms';
+            }
+            box.className = 'reaction-box';
+            box.innerHTML = `${elapsed} ms!<br /><span style="font-size:0.85rem;font-weight:500;">Tap to play again.</span>`;
+          }
+        });
+
+        resetBtn.addEventListener('click', () => {
+          bestTime = null;
+          bestEl.textContent = '—';
+          lastEl.textContent = '—';
+        });
+      }
+
+      // =========================================================
+      // #003 Memory Match
+      // =========================================================
+      function launchMemoryMatch(container) {
+        const themes = {
+          animals: ['🐶', '🐱', '🦊', '🐻', '🐼', '🐨', '🦁', '🐸', '🐯', '🐷', '🐵', '🦉'],
+          desert: ['🌵', '🏜️', '🌙', '⭐', '🔥', '🧭', '💎', '🎲', '🐪', '☀️', '🪨', '🏺'],
+          food: ['🍕', '🍔', '🌮', '🍣', '🍩', '🍓', '🥑', '🥐', '🍎', '🍉', '🍦', '🥨'],
+          space: ['🚀', '🪐', '🌕', '☄️', '🛸', '🌟', '🛰️', '👩‍🚀', '🌌', '🔭', '🌞', '🌑'],
+          nature: ['🌲', '🌸', '🍀', '🌊', '⛰️', '🌈', '🦋', '🍁', '🌻', '🍄', '🌴', '❄️']
+        };
+        let currentTheme = 'animals';
+        let pairCount = 8;
+        let deck = [];
+        let flipped = [];
+        let matched = 0;
+        let moves = 0;
+        let lock = false;
+        let flipTimer = null;
+        let winTimer = null;
+
+        activeCleanup = () => {
+          if (flipTimer) clearTimeout(flipTimer);
+          if (winTimer) clearTimeout(winTimer);
+          flipTimer = null;
+          winTimer = null;
+        };
+
+        function shuffle(arr) {
+          const a = arr.slice();
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        }
+
+        function init() {
+          if (flipTimer) {
+            clearTimeout(flipTimer);
+            flipTimer = null;
+          }
+          if (winTimer) {
+            clearTimeout(winTimer);
+            winTimer = null;
+          }
+          const emojis = (themes[currentTheme] || themes.animals).slice(0, pairCount);
+          deck = shuffle([...emojis, ...emojis]);
+          flipped = [];
+          matched = 0;
+          moves = 0;
+          lock = false;
+
+          container.innerHTML = `
+            <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+              <div class="row" style="flex:1;">
+                <label class="field-label" for="mm-theme" style="margin:0;white-space:nowrap;">Theme:</label>
+                <select id="mm-theme" class="input" style="max-width:150px;padding:7px 10px;font-size:0.84rem;">
+                  <option value="animals" ${currentTheme === 'animals' ? 'selected' : ''}>Animals</option>
+                  <option value="desert" ${currentTheme === 'desert' ? 'selected' : ''}>Desert</option>
+                  <option value="food" ${currentTheme === 'food' ? 'selected' : ''}>Food</option>
+                  <option value="space" ${currentTheme === 'space' ? 'selected' : ''}>Space</option>
+                  <option value="nature" ${currentTheme === 'nature' ? 'selected' : ''}>Nature</option>
+                </select>
+                <label class="field-label" for="mm-pairs" style="margin:0;white-space:nowrap;">Pairs:</label>
+                <select id="mm-pairs" class="input" style="max-width:115px;padding:7px 10px;font-size:0.84rem;">
+                  <option value="4" ${pairCount === 4 ? 'selected' : ''}>4 pairs</option>
+                  <option value="6" ${pairCount === 6 ? 'selected' : ''}>6 pairs</option>
+                  <option value="8" ${pairCount === 8 ? 'selected' : ''}>8 pairs</option>
+                  <option value="10" ${pairCount === 10 ? 'selected' : ''}>10 pairs</option>
+                  <option value="12" ${pairCount === 12 ? 'selected' : ''}>12 pairs</option>
+                </select>
+              </div>
+              <button id="mm-restart" type="button" class="btn" style="padding:7px 12px;font-size:0.84rem;">Restart</button>
+            </div>
+            <div class="stat-row">
+              <span>Moves: <strong id="mm-moves">0</strong></span>
+              <span>Matched: <strong id="mm-matched">0</strong> / ${pairCount}</span>
+            </div>
+            <div id="mm-grid" class="memory-grid" style="grid-template-columns: repeat(${pairCount >= 10 ? 6 : 4}, 1fr);"></div>
+            <div id="mm-status"></div>
+          `;
+
+          const themeSelect = container.querySelector('#mm-theme');
+          themeSelect.addEventListener('change', () => {
+            currentTheme = themeSelect.value;
+            init();
+          });
+
+          const pairsSelect = container.querySelector('#mm-pairs');
+          pairsSelect.addEventListener('change', () => {
+            pairCount = parseInt(pairsSelect.value, 10) || 8;
+            init();
+          });
+
+          const grid = container.querySelector('#mm-grid');
+          const movesEl = container.querySelector('#mm-moves');
+          const matchedEl = container.querySelector('#mm-matched');
+          const statusEl = container.querySelector('#mm-status');
+
+          deck.forEach((sym) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mem-card';
+            btn.textContent = '?';
+            btn.addEventListener('click', () => {
+              if (lock || btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
+              btn.classList.add('flipped');
+              btn.textContent = sym;
+              flipped.push({ btn, sym });
+
+              if (flipped.length === 2) {
+                moves += 1;
+                movesEl.textContent = String(moves);
+                const [a, b] = flipped;
+                flipped = [];
+
+                if (a.sym === b.sym) {
+                  a.btn.classList.add('matched');
+                  b.btn.classList.add('matched');
+                  matched += 1;
+                  matchedEl.textContent = String(matched);
+                  if (matched === pairCount) {
+                    winTimer = setTimeout(() => {
+                      statusEl.innerHTML = `<div class="feedback-box good" style="margin-top:12px;">You matched all ${pairCount} pairs in ${moves} moves!</div>`;
+                    }, 180);
+                  }
+                } else {
+                  lock = true;
+                  flipTimer = setTimeout(() => {
+                    a.btn.classList.remove('flipped');
+                    b.btn.classList.remove('flipped');
+                    a.btn.textContent = '?';
+                    b.btn.textContent = '?';
+                    lock = false;
+                    flipTimer = null;
+                  }, 650);
+                }
+              }
+            });
+            grid.appendChild(btn);
+          });
+
+          container.querySelector('#mm-restart').addEventListener('click', init);
+        }
+
+        init();
+      }
+
+      // =========================================================
+      // #004 Tic-Tac-Toe
+      // =========================================================
+      function launchTicTacToe(container) {
+        const WINS = [
+          [0, 1, 2], [3, 4, 5], [6, 7, 8],
+          [0, 3, 6], [1, 4, 7], [2, 5, 8],
+          [0, 4, 8], [2, 4, 6]
+        ];
+        let mode = 'bot'; // bot | local | online
+        let onlineRole = 'host'; // host | guest
+        let roomCode = '';
+        let peer = null;
+        let conn = null;
+        let connected = false;
+        let statusMsg = '';
+
+        let board = Array(9).fill('');
+        let turn = 'X';
+        let gameOver = false;
+        let botTimer = null;
+
+        function cleanupPeer() {
+          if (conn) {
+            try { conn.close(); } catch (_) {}
+            conn = null;
+          }
+          if (peer) {
+            try { peer.destroy(); } catch (_) {}
+            peer = null;
+          }
+          connected = false;
+          statusMsg = '';
+        }
+
+        activeCleanup = () => {
+          if (botTimer) clearTimeout(botTimer);
+          botTimer = null;
+          cleanupPeer();
+        };
+
+        function randomCode() {
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let out = '';
+          for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+          return out;
+        }
+
+        function checkWinner(b) {
+          for (const [a, c, d] of WINS) {
+            if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+          }
+          if (b.every((v) => v !== '')) return 'draw';
+          return null;
+        }
+
+        function findBestMove(player) {
+          for (const [a, c, d] of WINS) {
+            const line = [board[a], board[c], board[d]];
+            if (line.filter((v) => v === player).length === 2 && line.includes('')) {
+              const idxs = [a, c, d];
+              return idxs[line.indexOf('')];
+            }
+          }
+          return -1;
+        }
+
+        function sendOnline(payload) {
+          if (mode === 'online' && conn && conn.open) {
+            try { conn.send(payload); } catch (_) {}
+          }
+        }
+
+        function handleIncoming(data) {
+          if (!data || typeof data !== 'object') return;
+          if (data.type === 'move' && Array.isArray(data.board) && data.board.length === 9) {
+            board = data.board.slice();
+            turn = data.turn || 'X';
+            gameOver = !!data.gameOver;
+            updateStatusText();
+            renderBoard();
+          } else if (data.type === 'reset') {
+            board = Array(9).fill('');
+            turn = 'X';
+            gameOver = false;
+            updateStatusText();
+            renderBoard();
+          }
+        }
+
+        function hostRoom() {
+          cleanupPeer();
+          if (typeof Peer === 'undefined') {
+            statusMsg = 'PeerJS failed to load. Check your connection.';
+            renderUI();
+            return;
+          }
+          onlineRole = 'host';
+          roomCode = randomCode();
+          statusMsg = 'Creating room...';
+          renderUI();
+
+          try {
+            peer = new Peer('yari-ttt-' + roomCode);
+            peer.on('open', () => {
+              statusMsg = 'Room live! Share code ' + roomCode + ' with your friend.';
+              const sEl = container.querySelector('#ttt-peer-status');
+              if (sEl) sEl.textContent = statusMsg;
+            });
+            peer.on('connection', (incomingConn) => {
+              conn = incomingConn;
+              conn.on('open', () => {
+                connected = true;
+                statusMsg = 'Friend connected! You are X, friend is O.';
+                board = Array(9).fill('');
+                turn = 'X';
+                gameOver = false;
+                renderUI();
+              });
+              conn.on('data', handleIncoming);
+              conn.on('close', () => {
+                connected = false;
+                statusMsg = 'Friend disconnected.';
+                const sEl = container.querySelector('#ttt-peer-status');
+                if (sEl) sEl.textContent = statusMsg;
+              });
+            });
+            peer.on('error', () => {
+              statusMsg = 'Could not host room. Try again.';
+              const sEl = container.querySelector('#ttt-peer-status');
+              if (sEl) sEl.textContent = statusMsg;
+            });
+          } catch (_) {
+            statusMsg = 'Peer error while hosting.';
+            renderUI();
+          }
+        }
+
+        function joinRoom(code) {
+          const clean = (code || '').trim().toUpperCase();
+          if (clean.length < 4) {
+            statusMsg = 'Enter a valid room code.';
+            const sEl = container.querySelector('#ttt-peer-status');
+            if (sEl) sEl.textContent = statusMsg;
+            return;
+          }
+          cleanupPeer();
+          if (typeof Peer === 'undefined') {
+            statusMsg = 'PeerJS failed to load. Check your connection.';
+            renderUI();
+            return;
+          }
+          onlineRole = 'guest';
+          roomCode = clean;
+          statusMsg = 'Connecting to ' + clean + '...';
+          renderUI();
+
+          try {
+            peer = new Peer();
+            peer.on('open', () => {
+              conn = peer.connect('yari-ttt-' + clean, { reliable: true });
+              conn.on('open', () => {
+                connected = true;
+                statusMsg = 'Connected! Host is X, you are O.';
+                board = Array(9).fill('');
+                turn = 'X';
+                gameOver = false;
+                renderUI();
+              });
+              conn.on('data', handleIncoming);
+              conn.on('close', () => {
+                connected = false;
+                statusMsg = 'Disconnected from host.';
+                const sEl = container.querySelector('#ttt-peer-status');
+                if (sEl) sEl.textContent = statusMsg;
+              });
+            });
+            peer.on('error', () => {
+              statusMsg = 'Could not connect. Check the code.';
+              const sEl = container.querySelector('#ttt-peer-status');
+              if (sEl) sEl.textContent = statusMsg;
+            });
+          } catch (_) {
+            statusMsg = 'Failed to join room.';
+            renderUI();
+          }
+        }
+
+        function myMark() {
+          return onlineRole === 'host' ? 'X' : 'O';
+        }
+
+        function updateStatusText() {
+          const statusEl = container.querySelector('#ttt-status');
+          if (!statusEl) return;
+          const result = checkWinner(board);
+          if (result === 'X') {
+            statusEl.className = 'feedback-box good';
+            statusEl.textContent = mode === 'online'
+              ? (onlineRole === 'host' ? 'You win! (X)' : 'Friend wins! (X)')
+              : (mode === 'bot' ? 'You win! 🎉' : 'Player X wins! 🎉');
+            return;
+          }
+          if (result === 'O') {
+            statusEl.className = 'feedback-box bad';
+            statusEl.textContent = mode === 'online'
+              ? (onlineRole === 'guest' ? 'You win! (O)' : 'Friend wins! (O)')
+              : (mode === 'bot' ? 'Bot wins!' : 'Player O wins! 🎉');
+            return;
+          }
+          if (result === 'draw') {
+            statusEl.className = 'feedback-box';
+            statusEl.textContent = "It's a draw!";
+            return;
+          }
+
+          statusEl.className = 'feedback-box';
+          if (mode === 'bot') {
+            statusEl.textContent = turn === 'X' ? 'Your turn (X)' : 'Bot thinking (O)...';
+          } else if (mode === 'local') {
+            statusEl.textContent = `Player ${turn}'s turn`;
+          } else {
+            if (!connected) {
+              statusEl.textContent = 'Waiting for friend to connect...';
+            } else {
+              statusEl.textContent = turn === myMark()
+                ? `Your turn (${myMark()})`
+                : `Friend's turn (${turn})`;
+            }
+          }
+        }
+
+        function botMove() {
+          if (gameOver || mode !== 'bot') return;
+          let move = findBestMove('O');
+          if (move === -1) move = findBestMove('X');
+          if (move === -1 && board[4] === '') move = 4;
+          if (move === -1) {
+            const empty = board.map((v, i) => (v === '' ? i : -1)).filter((i) => i !== -1);
+            if (empty.length === 0) return;
+            move = empty[Math.floor(Math.random() * empty.length)];
+          }
+          board[move] = 'O';
+          const result = checkWinner(board);
+          if (result) gameOver = true;
+          else turn = 'X';
+          updateStatusText();
+          renderBoard();
+        }
+
+        function renderBoard() {
+          const gridEl = container.querySelector('#ttt-grid');
+          if (!gridEl) return;
+          gridEl.innerHTML = '';
+
+          const canActOnline = mode === 'online' && connected && turn === myMark() && !gameOver;
+          board.forEach((val, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ttt-cell' + (val === 'X' ? ' x' : val === 'O' ? ' o' : '');
+            btn.textContent = val;
+
+            if (mode === 'bot') {
+              btn.disabled = gameOver || turn !== 'X' || val !== '';
+            } else if (mode === 'local') {
+              btn.disabled = gameOver || val !== '';
+            } else {
+              btn.disabled = !canActOnline || val !== '';
+            }
+
+            btn.addEventListener('click', () => {
+              if (val !== '' || gameOver) return;
+
+              if (mode === 'bot') {
+                if (turn !== 'X') return;
+                board[idx] = 'X';
+                const result = checkWinner(board);
+                if (result) {
+                  gameOver = true;
+                  updateStatusText();
+                  renderBoard();
+                  return;
+                }
+                turn = 'O';
+                updateStatusText();
+                renderBoard();
+                botTimer = setTimeout(botMove, 260);
+              } else if (mode === 'local') {
+                board[idx] = turn;
+                const result = checkWinner(board);
+                if (result) gameOver = true;
+                else turn = turn === 'X' ? 'O' : 'X';
+                updateStatusText();
+                renderBoard();
+              } else {
+                if (!canActOnline) return;
+                board[idx] = myMark();
+                const result = checkWinner(board);
+                if (result) gameOver = true;
+                else turn = myMark() === 'X' ? 'O' : 'X';
+                updateStatusText();
+                renderBoard();
+                sendOnline({ type: 'move', board, turn, gameOver });
+              }
+            });
+            gridEl.appendChild(btn);
+          });
+        }
+
+        function resetBoard(notifyPeer) {
+          if (botTimer) {
+            clearTimeout(botTimer);
+            botTimer = null;
+          }
+          board = Array(9).fill('');
+          turn = 'X';
+          gameOver = false;
+          updateStatusText();
+          renderBoard();
+          if (notifyPeer) sendOnline({ type: 'reset' });
+        }
+
+        function renderUI() {
+          if (botTimer) {
+            clearTimeout(botTimer);
+            botTimer = null;
+          }
+
+          container.innerHTML = `
+            <div class="stack">
+              <div class="seg-group">
+                <button id="ttt-mode-bot" type="button" class="seg-btn ${mode === 'bot' ? 'active' : ''}">vs Bot</button>
+                <button id="ttt-mode-local" type="button" class="seg-btn ${mode === 'local' ? 'active' : ''}">2 Players</button>
+                <button id="ttt-mode-online" type="button" class="seg-btn ${mode === 'online' ? 'active' : ''}">Online Friend</button>
+              </div>
+
+              ${mode === 'online' ? `
+                <div class="setup-card">
+                  <div class="row">
+                    <button id="ttt-host-btn" type="button" class="btn ${onlineRole === 'host' && roomCode ? 'btn-dark' : 'btn-primary'}">Create Room</button>
+                    <input id="ttt-code-input" class="input" type="text" maxlength="6" placeholder="Friend's code" value="${onlineRole === 'guest' ? roomCode : ''}" style="max-width:150px;text-transform:uppercase;letter-spacing:0.12em;" />
+                    <button id="ttt-join-btn" type="button" class="btn">Join</button>
+                  </div>
+                  ${roomCode ? `<div class="room-code-display">${roomCode}</div>` : ''}
+                  <div id="ttt-peer-status" class="muted-note">${statusMsg || 'Create a room or enter your friend\'s code.'}</div>
+                </div>
+              ` : ''}
+
+              <div id="ttt-status" class="feedback-box">Your turn (X)</div>
+              <div id="ttt-grid" class="ttt-grid"></div>
+              <button id="ttt-restart" type="button" class="btn">Restart</button>
+            </div>
+          `;
+
+          container.querySelector('#ttt-mode-bot').addEventListener('click', () => {
+            mode = 'bot';
+            cleanupPeer();
+            resetBoard(false);
+            renderUI();
+          });
+
+          container.querySelector('#ttt-mode-local').addEventListener('click', () => {
+            mode = 'local';
+            cleanupPeer();
+            resetBoard(false);
+            renderUI();
+          });
+
+          container.querySelector('#ttt-mode-online').addEventListener('click', () => {
+            if (mode !== 'online') {
+              mode = 'online';
+              cleanupPeer();
+              board = Array(9).fill('');
+              turn = 'X';
+              gameOver = false;
+              renderUI();
+            }
+          });
+
+          if (mode === 'online') {
+            const hostBtn = container.querySelector('#ttt-host-btn');
+            const codeInput = container.querySelector('#ttt-code-input');
+            const joinBtn = container.querySelector('#ttt-join-btn');
+            hostBtn.addEventListener('click', hostRoom);
+            joinBtn.addEventListener('click', () => joinRoom(codeInput.value));
+          }
+
+          container.querySelector('#ttt-restart').addEventListener('click', () => resetBoard(true));
+
+          updateStatusText();
+          renderBoard();
+        }
+
+        renderUI();
+      }
+
+      // =========================================================
+      // #005 Aim Clicker
+      // =========================================================
+      function launchAimClicker(container) {
+        let duration = 15;
+        let timeLeft = 15;
+        let score = 0;
+        let active = false;
+        let intervalId = null;
+
+        activeCleanup = () => {
+          if (intervalId) clearInterval(intervalId);
+          intervalId = null;
+        };
+
+        container.innerHTML = `
+          <div class="stack">
+            <div class="row" style="justify-content:space-between;">
+              <div class="row">
+                <button type="button" class="btn ac-dur" data-sec="10">10s</button>
+                <button type="button" class="btn btn-dark ac-dur" data-sec="15">15s</button>
+                <button type="button" class="btn ac-dur" data-sec="30">30s</button>
+              </div>
+              <button id="ac-restart" type="button" class="btn">Restart</button>
+            </div>
+            <div class="stat-row">
+              <span>Score: <span id="ac-score">0</span></span>
+              <span>Time: <span id="ac-time">15</span>s</span>
+            </div>
+            <div id="ac-arena" class="aim-arena">
+              <div id="ac-overlay" class="aim-overlay">
+                <p class="muted-note">Tap targets as fast as you can before time runs out.</p>
+                <button id="ac-start" type="button" class="btn btn-primary">Start Round</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const durBtns = Array.from(container.querySelectorAll('.ac-dur'));
+        const scoreEl = container.querySelector('#ac-score');
+        const timeEl = container.querySelector('#ac-time');
+        const arena = container.querySelector('#ac-arena');
+        const overlay = container.querySelector('#ac-overlay');
+        const startBtn = container.querySelector('#ac-start');
+        const restartBtn = container.querySelector('#ac-restart');
+
+        function clearTarget() {
+          const old = arena.querySelector('.aim-target');
+          if (old) old.remove();
+        }
+
+        function spawnTarget() {
+          if (!active) return;
+          clearTarget();
+          const size = 44;
+          const maxX = Math.max(0, arena.clientWidth - size - 10);
+          const maxY = Math.max(0, arena.clientHeight - size - 10);
+          const x = Math.floor(Math.random() * maxX) + 5;
+          const y = Math.floor(Math.random() * maxY) + 5;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'aim-target';
+          btn.style.left = x + 'px';
+          btn.style.top = y + 'px';
+          btn.textContent = '●';
+          btn.addEventListener('click', () => {
+            if (!active) return;
+            score += 1;
+            scoreEl.textContent = String(score);
+            spawnTarget();
+          });
+          arena.appendChild(btn);
+        }
+
+        function endGame() {
+          active = false;
+          if (intervalId) clearInterval(intervalId);
+          intervalId = null;
+          clearTarget();
+          overlay.style.display = 'flex';
+          overlay.innerHTML = `
+            <div style="font-size:1.15rem;font-weight:800;">Time's up! Score: ${score}</div>
+            <button id="ac-again" type="button" class="btn btn-primary">Play Again</button>
+          `;
+          overlay.querySelector('#ac-again').addEventListener('click', startGame);
+        }
+
+        function startGame() {
+          if (intervalId) clearInterval(intervalId);
+          score = 0;
+          timeLeft = duration;
+          active = true;
+          scoreEl.textContent = '0';
+          timeEl.textContent = String(timeLeft);
+          overlay.style.display = 'none';
+          spawnTarget();
+
+          intervalId = setInterval(() => {
+            timeLeft -= 1;
+            timeEl.textContent = String(timeLeft);
+            if (timeLeft <= 0) endGame();
+          }, 1000);
+        }
+
+        durBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            duration = parseInt(btn.dataset.sec, 10);
+            durBtns.forEach((b) => b.classList.remove('btn-dark'));
+            btn.classList.add('btn-dark');
+            if (!active) {
+              timeLeft = duration;
+              timeEl.textContent = String(timeLeft);
+            }
+          });
+        });
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+      }
+
+      // =========================================================
+      // #006 Trivia Quiz (1,000+ Questions + PeerJS Multiplayer)
+      // =========================================================
+      function shuffleArray(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function buildTriviaBank() {
+        const bank = [];
+
+        // Curated general knowledge
+        const curated = [
+          ['What is the largest planet in our Solar System?', 'Jupiter', ['Saturn', 'Neptune', 'Earth']],
+          ['Which ocean is the largest on Earth?', 'Pacific Ocean', ['Atlantic Ocean', 'Indian Ocean', 'Arctic Ocean']],
+          ['What is the chemical symbol for gold?', 'Au', ['Ag', 'Gd', 'Go']],
+          ['Who wrote "Romeo and Juliet"?', 'William Shakespeare', ['Charles Dickens', 'Mark Twain', 'Jane Austen']],
+          ['How many continents are there on Earth?', '7', ['5', '6', '8']],
+          ['What is the fastest land animal?', 'Cheetah', ['Lion', 'Pronghorn', 'Leopard']],
+          ['Which gas do plants absorb from the atmosphere?', 'Carbon dioxide', ['Oxygen', 'Nitrogen', 'Helium']],
+          ['In what year did the Titanic sink?', '1912', ['1905', '1918', '1923']],
+          ['What is the hardest natural substance on Earth?', 'Diamond', ['Quartz', 'Iron', 'Topaz']],
+          ['Which planet is known as the Red Planet?', 'Mars', ['Venus', 'Mercury', 'Jupiter']],
+          ['How many degrees are in a right angle?', '90', ['45', '120', '180']],
+          ['Which organ pumps blood through the human body?', 'Heart', ['Lungs', 'Brain', 'Liver']],
+          ['What is the boiling point of water at sea level (°C)?', '100', ['90', '110', '212']],
+          ['Which language has the most native speakers worldwide?', 'Mandarin Chinese', ['English', 'Spanish', 'Hindi']],
+          ['What is the smallest prime number?', '2', ['1', '3', '0']],
+          ['Which country is famous for the Great Barrier Reef?', 'Australia', ['Brazil', 'Indonesia', 'South Africa']],
+          ['How many sides does a hexagon have?', '6', ['5', '7', '8']],
+          ['Which element has the chemical symbol "O"?', 'Oxygen', ['Osmium', 'Oganesson', 'Gold']],
+          ['What is the currency of Japan?', 'Yen', ['Won', 'Yuan', 'Baht']],
+          ['Who painted the Mona Lisa?', 'Leonardo da Vinci', ['Pablo Picasso', 'Vincent van Gogh', 'Michelangelo']]
+        ];
+        curated.forEach(([q, a, wrong]) => bank.push({ q, options: shuffleArray([a, ...wrong]), answer: a }));
+
+        // World capitals (50+ items)
+        const capitals = [
+          ['France', 'Paris'], ['Germany', 'Berlin'], ['Italy', 'Rome'], ['Spain', 'Madrid'],
+          ['Portugal', 'Lisbon'], ['United Kingdom', 'London'], ['Netherlands', 'Amsterdam'],
+          ['Belgium', 'Brussels'], ['Switzerland', 'Bern'], ['Austria', 'Vienna'],
+          ['Poland', 'Warsaw'], ['Sweden', 'Stockholm'], ['Norway', 'Oslo'], ['Finland', 'Helsinki'],
+          ['Denmark', 'Copenhagen'], ['Greece', 'Athens'], ['Turkey', 'Ankara'], ['Iraq', 'Baghdad'],
+          ['Iran', 'Tehran'], ['Egypt', 'Cairo'], ['Morocco', 'Rabat'], ['Kenya', 'Nairobi'],
+          ['Nigeria', 'Abuja'], ['South Africa', 'Pretoria'], ['India', 'New Delhi'], ['China', 'Beijing'],
+          ['Japan', 'Tokyo'], ['South Korea', 'Seoul'], ['Thailand', 'Bangkok'], ['Vietnam', 'Hanoi'],
+          ['Indonesia', 'Jakarta'], ['Philippines', 'Manila'], ['Pakistan', 'Islamabad'],
+          ['Saudi Arabia', 'Riyadh'], ['Jordan', 'Amman'], ['Lebanon', 'Beirut'], ['Canada', 'Ottawa'],
+          ['United States', 'Washington, D.C.'], ['Mexico', 'Mexico City'], ['Brazil', 'Brasília'],
+          ['Argentina', 'Buenos Aires'], ['Chile', 'Santiago'], ['Colombia', 'Bogotá'], ['Peru', 'Lima'],
+          ['Australia', 'Canberra'], ['New Zealand', 'Wellington'], ['Russia', 'Moscow'], ['Ukraine', 'Kyiv']
+        ];
+        const allCapitals = capitals.map((c) => c[1]);
+        capitals.forEach(([country, cap]) => {
+          const distractors = shuffleArray(allCapitals.filter((c) => c !== cap)).slice(0, 3);
+          bank.push({
+            q: `What is the capital of ${country}?`,
+            options: shuffleArray([cap, ...distractors]),
+            answer: cap
+          });
+        });
+
+        // Chemistry elements (symbols & atomic numbers)
+        const elements = [
+          ['Hydrogen', 'H', 1], ['Helium', 'He', 2], ['Lithium', 'Li', 3], ['Carbon', 'C', 6],
+          ['Nitrogen', 'N', 7], ['Oxygen', 'O', 8], ['Fluorine', 'F', 9], ['Neon', 'Ne', 10],
+          ['Sodium', 'Na', 11], ['Magnesium', 'Mg', 12], ['Aluminum', 'Al', 13], ['Silicon', 'Si', 14],
+          ['Phosphorus', 'P', 15], ['Sulfur', 'S', 16], ['Chlorine', 'Cl', 17], ['Potassium', 'K', 19],
+          ['Calcium', 'Ca', 20], ['Iron', 'Fe', 26], ['Copper', 'Cu', 29], ['Zinc', 'Zn', 30],
+          ['Silver', 'Ag', 47], ['Tin', 'Sn', 50], ['Iodine', 'I', 53], ['Mercury', 'Hg', 80], ['Lead', 'Pb', 82]
+        ];
+        const allSymbols = elements.map((e) => e[1]);
+        const allNames = elements.map((e) => e[0]);
+        elements.forEach(([name, sym, num]) => {
+          const symWrong = shuffleArray(allSymbols.filter((s) => s !== sym)).slice(0, 3);
+          bank.push({
+            q: `What is the chemical symbol for ${name}?`,
+            options: shuffleArray([sym, ...symWrong]),
+            answer: sym
+          });
+          const numWrong = [num + 1, num + 3, Math.max(1, num - 2)].map(String);
+          bank.push({
+            q: `What is the atomic number of ${name}?`,
+            options: shuffleArray([String(num), ...numWrong]),
+            answer: String(num)
+          });
+          const nameWrong = shuffleArray(allNames.filter((n) => n !== name)).slice(0, 3);
+          bank.push({
+            q: `Which element has the symbol "${sym}"?`,
+            options: shuffleArray([name, ...nameWrong]),
+            answer: name
+          });
+        });
+
+        // Procedural arithmetic (addition, subtraction, multiplication, squares) -> 900+ unique questions
+        for (let i = 0; i < 280; i++) {
+          const a = 12 + (i % 45) * 2;
+          const b = 7 + ((i * 3) % 39);
+          const ans = a + b;
+          bank.push({
+            q: `What is ${a} + ${b}?`,
+            options: shuffleArray([String(ans), String(ans + 2), String(ans - 3), String(ans + 10)]),
+            answer: String(ans)
+          });
+        }
+        for (let i = 0; i < 260; i++) {
+          const a = 35 + (i % 60);
+          const b = 8 + ((i * 5) % 29);
+          const ans = a - b;
+          bank.push({
+            q: `What is ${a} - ${b}?`,
+            options: shuffleArray([String(ans), String(ans + 1), String(ans - 2), String(ans + 5)]),
+            answer: String(ans)
+          });
+        }
+        for (let i = 0; i < 220; i++) {
+          const a = 3 + (i % 15);
+          const b = 4 + ((i * 7) % 14);
+          const ans = a * b;
+          bank.push({
+            q: `What is ${a} × ${b}?`,
+            options: shuffleArray([String(ans), String(ans + a), String(Math.max(1, ans - b)), String(ans + 4)]),
+            answer: String(ans)
+          });
+        }
+        for (let n = 2; n <= 40; n++) {
+          const ans = n * n;
+          bank.push({
+            q: `What is ${n}² (${n} squared)?`,
+            options: shuffleArray([String(ans), String(ans + n), String(ans - 1), String(ans + 2)]),
+            answer: String(ans)
+          });
+        }
+
+        // Unit conversions & percentages
+        for (let m = 1; m <= 60; m++) {
+          const cm = m * 100;
+          bank.push({
+            q: `How many centimeters are in ${m} meter${m === 1 ? '' : 's'}?`,
+            options: shuffleArray([String(cm), String(m * 10), String(m * 1000), String(cm + 50)]),
+            answer: String(cm)
+          });
+        }
+        for (let h = 1; h <= 40; h++) {
+          const mins = h * 60;
+          bank.push({
+            q: `How many minutes are in ${h} hour${h === 1 ? '' : 's'}?`,
+            options: shuffleArray([String(mins), String(h * 30), String(mins + 60), String(h * 100)]),
+            answer: String(mins)
+          });
+        }
+        [10, 20, 25, 50].forEach((pct) => {
+          for (let base = 20; base <= 400; base += 20) {
+            const ans = (base * pct) / 100;
+            bank.push({
+              q: `What is ${pct}% of ${base}?`,
+              options: shuffleArray([String(ans), String(ans + 5), String(Math.max(1, ans - 4)), String(ans + 10)]),
+              answer: String(ans)
+            });
+          }
+        });
+
+        // Geometry
+        const shapes = [
+          ['triangle', 3], ['quadrilateral', 4], ['pentagon', 5], ['hexagon', 6],
+          ['heptagon', 7], ['octagon', 8], ['nonagon', 9], ['decagon', 10], ['dodecagon', 12]
+        ];
+        shapes.forEach(([name, sides]) => {
+          bank.push({
+            q: `How many sides does a ${name} have?`,
+            options: shuffleArray([String(sides), String(sides + 1), String(sides - 1), String(sides + 2)]),
+            answer: String(sides)
+          });
+          const angleSum = (sides - 2) * 180;
+          bank.push({
+            q: `What is the sum of interior angles of a ${name} (in degrees)?`,
+            options: shuffleArray([String(angleSum), String(angleSum + 180), String(Math.max(180, angleSum - 180)), String(angleSum + 90)]),
+            answer: String(angleSum)
+          });
+        });
+
+        // History centuries
+        const centuries = [
+          ['the fall of the Western Roman Empire (476 CE)', '5th century'],
+          ['Columbus reaching the Americas (1492)', '15th century'],
+          ['the French Revolution (1789)', '18th century'],
+          ['the first powered airplane flight (1903)', '20th century'],
+          ['the Moon landing (1969)', '20th century'],
+          ['the invention of the Gutenberg printing press (~1440)', '15th century']
+        ];
+        const cPool = ['5th century', '12th century', '15th century', '18th century', '19th century', '20th century'];
+        centuries.forEach(([event, ans]) => {
+          const wrong = shuffleArray(cPool.filter((c) => c !== ans)).slice(0, 3);
+          bank.push({
+            q: `In which century did ${event} happen?`,
+            options: shuffleArray([ans, ...wrong]),
+            answer: ans
+          });
+        });
+
+        return bank;
+      }
+
+      const TRIVIA_BANK = buildTriviaBank();
+
+      function launchTriviaQuiz(container) {
+        let mode = 'solo'; // solo | host | join
+        let secondsPerQ = 15;
+        let questionCount = 10;
+        let roomCode = '';
+        const NICKNAME_KEY = 'yari_trivia_nickname';
+        let savedNickname = '';
+        try {
+          savedNickname = (localStorage.getItem(NICKNAME_KEY) || '').trim();
+        } catch (_) {}
+        let hasClearedOnce = !!savedNickname;
+        let playerName = savedNickname || ('Player-' + Math.floor(100 + Math.random() * 900));
+        let peer = null;
+        let hostConn = null;
+        let guestConns = [];
+        let myId = 'host';
+        let scores = { host: { name: playerName + ' (Host)', score: 0 } };
+        let playerCount = 1;
+        let peerStatus = '';
+        let questions = [];
+        let qIndex = 0;
+        let myScore = 0;
+        let answered = false;
+        let timeLeft = secondsPerQ;
+        let tickInterval = null;
+        let advanceTimeout = null;
+        let roundToken = 0;
+
+        function clearTimers() {
+          if (tickInterval) {
+            clearInterval(tickInterval);
+            tickInterval = null;
+          }
+          if (advanceTimeout) {
+            clearTimeout(advanceTimeout);
+            advanceTimeout = null;
+          }
+        }
+
+        function cleanupPeer() {
+          guestConns.forEach((c) => {
+            try { c.close(); } catch (_) {}
+          });
+          guestConns = [];
+          if (hostConn) {
+            try { hostConn.close(); } catch (_) {}
+            hostConn = null;
+          }
+          if (peer) {
+            try { peer.destroy(); } catch (_) {}
+            peer = null;
+          }
+          myId = 'host';
+          scores = { host: { name: playerName + ' (Host)', score: 0 } };
+          playerCount = 1;
+          peerStatus = '';
+        }
+
+        activeCleanup = () => {
+          clearTimers();
+          roundToken += 1;
+          cleanupPeer();
+        };
+
+        function randomCode() {
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let out = '';
+          for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+          return out;
+        }
+
+        function broadcast(payload) {
+          guestConns.forEach((c) => {
+            if (c && c.open) {
+              try { c.send(payload); } catch (_) {}
+            }
+          });
+        }
+
+        function updatePlayerCountUI() {
+          const el = container.querySelector('#tq-player-count');
+          if (el) el.textContent = String(playerCount);
+          const sEl = container.querySelector('#tq-peer-status');
+          if (sEl && peerStatus) sEl.textContent = peerStatus;
+        }
+
+        function startHosting() {
+          cleanupPeer();
+          if (typeof Peer === 'undefined') {
+            peerStatus = 'PeerJS failed to load. Check your connection.';
+            renderSetup();
+            return;
+          }
+          roomCode = randomCode();
+          myId = 'host';
+          scores = { host: { name: playerName + ' (Host)', score: 0 } };
+          playerCount = 1;
+          peerStatus = 'Creating room...';
+          renderSetup();
+
+          try {
+            peer = new Peer('yari-tq-' + roomCode);
+            peer.on('open', () => {
+              peerStatus = 'Room ready! Share code ' + roomCode + ' with friends.';
+              updatePlayerCountUI();
+            });
+            peer.on('connection', (conn) => {
+              guestConns.push(conn);
+              const peerId = 'guest-' + conn.peer.slice(-5);
+              scores[peerId] = { name: 'Friend', score: 0 };
+              playerCount = 1 + guestConns.length;
+              updatePlayerCountUI();
+
+              conn.on('data', (data) => {
+                if (!data || typeof data !== 'object') return;
+                if (data.type === 'hello' && data.name) {
+                  scores[peerId] = { name: String(data.name).slice(0, 20), score: scores[peerId]?.score || 0 };
+                  broadcast({ type: 'scores', scores });
+                  renderScoreboard();
+                } else if (data.type === 'score') {
+                  scores[peerId] = {
+                    name: String(data.name || 'Friend').slice(0, 20),
+                    score: Number(data.score) || 0
+                  };
+                  broadcast({ type: 'scores', scores });
+                  renderScoreboard();
+                }
+              });
+
+              conn.on('close', () => {
+                guestConns = guestConns.filter((c) => c !== conn);
+                delete scores[peerId];
+                playerCount = 1 + guestConns.length;
+                updatePlayerCountUI();
+                broadcast({ type: 'scores', scores });
+                renderScoreboard();
+              });
+            });
+            peer.on('error', () => {
+              peerStatus = 'Could not host room. Try again.';
+              updatePlayerCountUI();
+            });
+          } catch (_) {
+            peerStatus = 'Peer error while hosting.';
+            renderSetup();
+          }
+        }
+
+        function joinRoom(code) {
+          const clean = (code || '').trim().toUpperCase();
+          if (clean.length < 4) {
+            peerStatus = 'Enter a valid room code.';
+            updatePlayerCountUI();
+            return;
+          }
+          cleanupPeer();
+          if (typeof Peer === 'undefined') {
+            peerStatus = 'PeerJS failed to load. Check your connection.';
+            renderSetup();
+            return;
+          }
+          roomCode = clean;
+          peerStatus = 'Connecting to ' + clean + '...';
+          renderSetup();
+
+          try {
+            peer = new Peer();
+            peer.on('open', () => {
+              myId = 'guest-' + peer.id.slice(-5);
+              hostConn = peer.connect('yari-tq-' + clean, { reliable: true });
+              hostConn.on('open', () => {
+                peerStatus = 'Connected! Waiting for host to start...';
+                updatePlayerCountUI();
+                hostConn.send({ type: 'hello', name: playerName });
+              });
+              hostConn.on('data', (data) => {
+                if (!data || typeof data !== 'object') return;
+                if (data.type === 'scores' && data.scores) {
+                  scores = data.scores;
+                  playerCount = Object.keys(scores).length || 1;
+                  updatePlayerCountUI();
+                  renderScoreboard();
+                } else if (data.type === 'start' && Array.isArray(data.questions)) {
+                  secondsPerQ = Number(data.secondsPerQ) || 15;
+                  questions = data.questions;
+                  if (data.scores) scores = data.scores;
+                  beginRound(false);
+                }
+              });
+              hostConn.on('close', () => {
+                peerStatus = 'Disconnected from host.';
+                updatePlayerCountUI();
+              });
+            });
+            peer.on('error', () => {
+              peerStatus = 'Could not connect. Check the code.';
+              updatePlayerCountUI();
+            });
+          } catch (_) {
+            peerStatus = 'Failed to join room.';
+            renderSetup();
+          }
+        }
+
+        function renderSetup() {
+          clearTimers();
+          const showSettings = mode !== 'join';
+          container.innerHTML = `
+            <div class="stack">
+              <div class="seg-group">
+                <button id="tq-mode-solo" type="button" class="seg-btn ${mode === 'solo' ? 'active' : ''}">Solo</button>
+                <button id="tq-mode-host" type="button" class="seg-btn ${mode === 'host' ? 'active' : ''}">Host Room</button>
+                <button id="tq-mode-join" type="button" class="seg-btn ${mode === 'join' ? 'active' : ''}">Join Room</button>
+              </div>
+              ${showSettings ? `
+                <div class="setup-card">
+                  <div>
+                    <label class="field-label" for="tq-setup-nickname">Your Nickname</label>
+                    <input id="tq-setup-nickname" class="input" type="text" maxlength="20" placeholder="Enter a nickname..." value="${playerName.replace(/"/g, '&quot;')}" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="tq-seconds">Seconds per Question</label>
+                    <select id="tq-seconds" class="input">
+                      ${[5, 10, 15, 20, 30].map((s) => `<option value="${s}" ${secondsPerQ === s ? 'selected' : ''}>${s} seconds</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="tq-count">Questions per Round (3–100)</label>
+                    <input id="tq-count" class="input" type="number" min="3" max="100" value="${questionCount}" />
+                  </div>
+                  <div class="muted-note">Question bank: <strong>${TRIVIA_BANK.length.toLocaleString()}+</strong> randomized unique questions.</div>
+                </div>
+              ` : ''}
+
+              ${mode === 'host' ? `
+                <div class="setup-card">
+                  <div class="field-label" style="margin:0;">Room Code</div>
+                  <div class="room-code-display">${roomCode || '------'}</div>
+                  <div class="stat-row" style="margin:0;background:var(--elevated);">
+                    <span>Players in room</span>
+                    <span id="tq-player-count">${playerCount}</span>
+                  </div>
+                  <div id="tq-peer-status" class="muted-note">${peerStatus}</div>
+                </div>
+              ` : ''}
+
+              ${mode === 'join' ? `
+                <div class="setup-card">
+                  <div>
+                    <label class="field-label" for="tq-join-input">Enter Host Room Code</label>
+                    <div class="row" style="flex-wrap:nowrap;">
+                      <input id="tq-join-input" class="input" type="text" maxlength="6" placeholder="ABC123" value="${roomCode}" style="text-transform:uppercase;letter-spacing:0.12em;" />
+                      <button id="tq-join-btn" type="button" class="btn btn-primary" style="flex-shrink:0;">Connect</button>
+                    </div>
+                  </div>
+                  <div class="stat-row" style="margin:0;background:var(--elevated);">
+                    <span>Players in room</span>
+                    <span id="tq-player-count">${playerCount}</span>
+                  </div>
+                  <div id="tq-peer-status" class="muted-note">${peerStatus || 'Enter a 6-character code to join.'}</div>
+                </div>
+              ` : ''}
+
+              ${mode !== 'join' ? `
+                <button id="tq-play" type="button" class="btn btn-primary" style="width:100%;padding:12px;">
+                  ${mode === 'host' ? 'Start Game for Everyone' : 'Play Trivia Quiz'}
+                </button>
+              ` : ''}
+            </div>
+          `;
+
+          const soloBtn = container.querySelector('#tq-mode-solo');
+          const hostBtn = container.querySelector('#tq-mode-host');
+          const joinBtn = container.querySelector('#tq-mode-join');
+
+          soloBtn.addEventListener('click', () => {
+            mode = 'solo';
+            cleanupPeer();
+            renderSetup();
+          });
+          hostBtn.addEventListener('click', () => {
+            mode = 'host';
+            startHosting();
+          });
+          joinBtn.addEventListener('click', () => {
+            mode = 'join';
+            cleanupPeer();
+            roomCode = '';
+            renderSetup();
+          });
+
+          const secEl = container.querySelector('#tq-seconds');
+          if (secEl) {
+            secEl.addEventListener('change', () => {
+              secondsPerQ = parseInt(secEl.value, 10) || 15;
+            });
+          }
+          const nickSetupEl = container.querySelector('#tq-setup-nickname');
+          if (nickSetupEl) {
+            const saveSetupNick = () => {
+              const cleaned = (nickSetupEl.value || '').trim().slice(0, 20);
+              if (!cleaned) return;
+              playerName = cleaned;
+              savedNickname = cleaned;
+              hasClearedOnce = true;
+              try {
+                localStorage.setItem(NICKNAME_KEY, cleaned);
+              } catch (_) {}
+              if (scores[myId]) {
+                scores[myId].name = mode === 'host' ? `${cleaned} (Host)` : cleaned;
+              }
+            };
+            nickSetupEl.addEventListener('change', saveSetupNick);
+            nickSetupEl.addEventListener('blur', saveSetupNick);
+          }
+          const cntEl = container.querySelector('#tq-count');
+          if (cntEl) {
+            cntEl.addEventListener('input', () => {
+              const v = parseInt(cntEl.value, 10);
+              if (!isNaN(v)) questionCount = Math.min(100, Math.max(3, v));
+            });
+          }
+
+          const joinInput = container.querySelector('#tq-join-input');
+          const connectBtn = container.querySelector('#tq-join-btn');
+          if (connectBtn && joinInput) {
+            connectBtn.addEventListener('click', () => joinRoom(joinInput.value));
+          }
+
+          const playBtn = container.querySelector('#tq-play');
+          if (playBtn) {
+            playBtn.addEventListener('click', () => {
+              if (cntEl) {
+                const v = parseInt(cntEl.value, 10);
+                questionCount = isNaN(v) ? 10 : Math.min(100, Math.max(3, v));
+              }
+              questions = shuffleArray(TRIVIA_BANK).slice(0, questionCount);
+              if (mode === 'host') {
+                Object.keys(scores).forEach((k) => { scores[k].score = 0; });
+                broadcast({ type: 'start', secondsPerQ, questions, scores });
+              }
+              beginRound(false);
+            });
+          }
+        }
+
+        function renderScoreboard() {
+          const el = container.querySelector('#tq-scoreboard');
+          if (!el) return;
+          const entries = Object.entries(scores);
+          if (entries.length <= 1) {
+            el.innerHTML = '';
+            return;
+          }
+          el.innerHTML = entries
+            .sort((a, b) => b[1].score - a[1].score)
+            .map(([id, info]) => `<span class="score-chip ${id === myId ? 'me' : ''}">${info.name}: ${info.score}</span>`)
+            .join('');
+        }
+
+        function beginRound(reshuffle) {
+          clearTimers();
+          roundToken += 1;
+          if (reshuffle || !questions.length) {
+            questions = shuffleArray(TRIVIA_BANK).slice(0, questionCount);
+          }
+          qIndex = 0;
+          myScore = 0;
+          if (scores[myId]) scores[myId].score = 0;
+          renderQuestion();
+        }
+
+        function renderQuestion() {
+          clearTimers();
+          const token = roundToken;
+          if (qIndex >= questions.length) {
+            renderSummary();
+            return;
+          }
+
+          const item = questions[qIndex];
+          answered = false;
+          timeLeft = secondsPerQ;
+
+          container.innerHTML = `
+            <div class="stack">
+              <div class="row" style="justify-content:space-between;">
+                <span class="game-id">Q ${qIndex + 1} / ${questions.length}</span>
+                <span class="muted-note" style="font-weight:700;">Score: <span id="tq-score">${myScore}</span> · <span id="tq-timer">${timeLeft}</span>s</span>
+                <button id="tq-back-setup" type="button" class="btn" style="padding:5px 10px;font-size:0.78rem;">Setup</button>
+              </div>
+              <div id="tq-scoreboard" class="scoreboard"></div>
+              <div class="timer-track"><div id="tq-timer-fill" class="timer-fill" style="width:100%;"></div></div>
+              <div class="trivia-question">${item.q}</div>
+              <div id="tq-options" class="trivia-options"></div>
+            </div>
+          `;
+
+          renderScoreboard();
+          const setupBtn = container.querySelector('#tq-back-setup');
+          setupBtn.addEventListener('click', () => {
+            clearTimers();
+            roundToken += 1;
+            renderSetup();
+          });
+
+          const timerEl = container.querySelector('#tq-timer');
+          const fillEl = container.querySelector('#tq-timer-fill');
+          const scoreEl = container.querySelector('#tq-score');
+          const optsEl = container.querySelector('#tq-options');
+
+          function advanceNext() {
+            if (token !== roundToken) return;
+            qIndex += 1;
+            renderQuestion();
+          }
+
+          function syncMyScore() {
+            if (mode === 'host') {
+              if (scores.host) scores.host.score = myScore;
+              broadcast({ type: 'scores', scores });
+              renderScoreboard();
+            } else if (mode === 'join' && hostConn && hostConn.open) {
+              try {
+                hostConn.send({ type: 'score', name: playerName, score: myScore });
+              } catch (_) {}
+            }
+          }
+
+          function finishQuestion(selectedBtn, chosen) {
+            if (answered || token !== roundToken) return;
+            answered = true;
+            clearTimers();
+            const buttons = Array.from(optsEl.querySelectorAll('.trivia-opt'));
+            buttons.forEach((b) => {
+              b.disabled = true;
+              if (b.dataset.val === item.answer) b.classList.add('correct');
+            });
+            if (chosen === item.answer) {
+              myScore += 1;
+              if (scoreEl) scoreEl.textContent = String(myScore);
+              syncMyScore();
+            } else if (selectedBtn) {
+              selectedBtn.classList.add('wrong');
+            }
+            advanceTimeout = setTimeout(advanceNext, 950);
+          }
+
+          item.options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'trivia-opt';
+            btn.dataset.val = opt;
+            btn.textContent = opt;
+            btn.addEventListener('click', () => finishQuestion(btn, opt));
+            optsEl.appendChild(btn);
+          });
+
+          tickInterval = setInterval(() => {
+            if (token !== roundToken) return;
+            timeLeft -= 1;
+            if (timerEl) timerEl.textContent = String(Math.max(0, timeLeft));
+            if (fillEl) {
+              const pct = Math.max(0, (timeLeft / secondsPerQ) * 100);
+              fillEl.style.width = pct + '%';
+            }
+            if (timeLeft <= 0) {
+              finishQuestion(null, null);
+            }
+          }, 1000);
+        }
+
+        function renderSummary() {
+          clearTimers();
+          const pct = questions.length ? Math.round((myScore / questions.length) * 100) : 0;
+          const showNicknamePrompt = !savedNickname;
+          container.innerHTML = `
+            <div class="stack" style="text-align:center;">
+              <div class="feedback-box good" style="padding:20px;">
+                <div style="font-size:1.4rem;font-weight:800;margin-bottom:4px;">Round Complete!</div>
+                <div>You scored <strong>${myScore} / ${questions.length}</strong> (${pct}%)</div>
+              </div>
+              ${showNicknamePrompt ? `
+                <div class="setup-card" style="text-align:left;">
+                  <label class="field-label" for="tq-nickname-input">First clear! Choose a nickname for your scoreboard:</label>
+                  <div class="row" style="flex-wrap:nowrap;">
+                    <input id="tq-nickname-input" class="input" type="text" maxlength="20" placeholder="e.g. Yari" value="" />
+                    <button id="tq-save-nickname" type="button" class="btn btn-dark" style="flex-shrink:0;">Save</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="muted-note">Playing as <strong>${playerName}</strong></div>
+              `}
+              <div id="tq-scoreboard" class="scoreboard" style="justify-content:center;"></div>
+              <div class="row" style="justify-content:center;">
+                <button id="tq-again" type="button" class="btn btn-primary">Play Again</button>
+                <button id="tq-setup" type="button" class="btn">Back to Setup</button>
+              </div>
+            </div>
+          `;
+          if (showNicknamePrompt) {
+            const nickInput = container.querySelector('#tq-nickname-input');
+            const saveBtn = container.querySelector('#tq-save-nickname');
+            const commitNickname = () => {
+              const cleaned = (nickInput.value || '').trim().slice(0, 20);
+              if (!cleaned) return;
+              playerName = cleaned;
+              savedNickname = cleaned;
+              hasClearedOnce = true;
+              try {
+                localStorage.setItem(NICKNAME_KEY, cleaned);
+              } catch (_) {}
+              if (scores[myId]) {
+                scores[myId].name = mode === 'host' ? `${cleaned} (Host)` : cleaned;
+              }
+              if (mode === 'host') {
+                broadcast({ type: 'scores', scores });
+              } else if (mode === 'join' && hostConn && hostConn.open) {
+                try {
+                  hostConn.send({ type: 'hello', name: playerName });
+                  hostConn.send({ type: 'score', name: playerName, score: myScore });
+                } catch (_) {}
+              }
+              renderSummary();
+            };
+            saveBtn.addEventListener('click', commitNickname);
+            nickInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') commitNickname();
+            });
+          }
+          renderScoreboard();
+          container.querySelector('#tq-again').addEventListener('click', () => {
+            if (mode === 'host') {
+              questions = shuffleArray(TRIVIA_BANK).slice(0, questionCount);
+              Object.keys(scores).forEach((k) => { scores[k].score = 0; });
+              broadcast({ type: 'start', secondsPerQ, questions, scores });
+              beginRound(false);
+            } else {
+              beginRound(true);
+            }
+          });
+          container.querySelector('#tq-setup').addEventListener('click', renderSetup);
+        }
+
+        renderSetup();
+      }
+
+      // =========================================================
+      // #007 Classic Snake (Old-School Nokia Style)
+      // =========================================================
+      function launchSnake(container, closeBtn) {
+        const GRID = 16;
+        const BEST_KEY = 'yari_snake_best';
+        let bestScore = 0;
+        try {
+          bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
+        } catch (_) {}
+
+        let snake = [];
+        let dir = { x: 1, y: 0 };
+        let nextDir = { x: 1, y: 0 };
+        let food = { x: 10, y: 8 };
+        let score = 0;
+        let speedMs = 150;
+        let running = false;
+        let paused = false;
+        let gameOver = false;
+        let loopId = null;
+
+        container.innerHTML = `
+          <div class="stack">
+            <div class="stat-row">
+              <span>Score: <strong id="sn-score">0</strong></span>
+              <span>Best: <strong id="sn-best">${bestScore}</strong></span>
+              <span id="sn-status" style="color:var(--accent);">Ready</span>
+            </div>
+
+            <div class="row" style="justify-content:space-between;">
+              <div class="row">
+                <button id="sn-start" type="button" class="btn btn-primary">Start</button>
+                <button id="sn-pause" type="button" class="btn" disabled>Pause</button>
+                <button id="sn-restart" type="button" class="btn">Restart</button>
+              </div>
+              <select id="sn-speed" class="input" style="max-width:120px;padding:8px 10px;font-size:0.82rem;">
+                <option value="200">Slow</option>
+                <option value="150" selected>Classic</option>
+                <option value="105">Fast</option>
+                <option value="75">Turbo</option>
+              </select>
+            </div>
+
+            <div id="sn-wrap" class="snake-board-wrap">
+              <canvas id="sn-canvas" class="snake-canvas" width="320" height="320"></canvas>
+            </div>
+
+            <div class="snake-dpad" aria-label="Snake direction controls">
+              <div></div>
+              <button type="button" class="snake-dpad-btn" data-dir="up" aria-label="Up">▲</button>
+              <div></div>
+              <button type="button" class="snake-dpad-btn" data-dir="left" aria-label="Left">◄</button>
+              <button type="button" class="snake-dpad-btn" data-dir="down" aria-label="Down">▼</button>
+              <button type="button" class="snake-dpad-btn" data-dir="right" aria-label="Right">►</button>
+            </div>
+            <p class="muted-note" style="text-align:center;">Use arrow keys, WASD, swipe on the screen, or tap the D-pad.</p>
+          </div>
+        `;
+
+        const canvas = container.querySelector('#sn-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrap = container.querySelector('#sn-wrap');
+        const scoreEl = container.querySelector('#sn-score');
+        const bestEl = container.querySelector('#sn-best');
+        const statusEl = container.querySelector('#sn-status');
+        const startBtn = container.querySelector('#sn-start');
+        const pauseBtn = container.querySelector('#sn-pause');
+        const restartBtn = container.querySelector('#sn-restart');
+        const speedSelect = container.querySelector('#sn-speed');
+
+        function stopLoop() {
+          if (loopId) {
+            clearInterval(loopId);
+            loopId = null;
+          }
+        }
+
+        function spawnFood() {
+          let tries = 0;
+          while (tries < 300) {
+            const fx = Math.floor(Math.random() * GRID);
+            const fy = Math.floor(Math.random() * GRID);
+            if (!snake.some((s) => s.x === fx && s.y === fy)) {
+              food = { x: fx, y: fy };
+              return;
+            }
+            tries += 1;
+          }
+        }
+
+        function resetState() {
+          stopLoop();
+          snake = [
+            { x: 5, y: 8 },
+            { x: 4, y: 8 },
+            { x: 3, y: 8 }
+          ];
+          dir = { x: 1, y: 0 };
+          nextDir = { x: 1, y: 0 };
+          score = 0;
+          running = false;
+          paused = false;
+          gameOver = false;
+          scoreEl.textContent = '0';
+          statusEl.textContent = 'Ready';
+          startBtn.textContent = 'Start';
+          pauseBtn.disabled = true;
+          pauseBtn.textContent = 'Pause';
+          spawnFood();
+          draw();
+        }
+
+        function draw() {
+          const size = canvas.width;
+          const cell = size / GRID;
+
+          // Retro LCD background
+          ctx.fillStyle = '#c7d1b0';
+          ctx.fillRect(0, 0, size, size);
+
+          // Subtle pixel grid
+          ctx.strokeStyle = 'rgba(44, 52, 34, 0.12)';
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= GRID; i++) {
+            const p = Math.round(i * cell) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(p, 0);
+            ctx.lineTo(p, size);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, p);
+            ctx.lineTo(size, p);
+            ctx.stroke();
+          }
+
+          // Food (classic dark dot)
+          ctx.fillStyle = '#2d3b22';
+          const pad = cell * 0.2;
+          ctx.fillRect(food.x * cell + pad, food.y * cell + pad, cell - pad * 2, cell - pad * 2);
+
+          // Snake body
+          snake.forEach((seg, idx) => {
+            ctx.fillStyle = idx === 0 ? '#1e2816' : '#313f25';
+            ctx.fillRect(seg.x * cell + 1, seg.y * cell + 1, cell - 2, cell - 2);
+          });
+
+          if (gameOver) {
+            ctx.fillStyle = 'rgba(30, 40, 22, 0.72)';
+            ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = '#fbf8f3';
+            ctx.font = 'bold 24px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('GAME OVER', size / 2, size / 2 - 8);
+            ctx.font = 'bold 14px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.fillText(`Score: ${score}`, size / 2, size / 2 + 18);
+          }
+        }
+
+        function tick() {
+          if (!running || paused || gameOver) return;
+          dir = nextDir;
+          const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+          // Wall or self collision
+          const hitWall = head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID;
+          const hitSelf = snake.some((s) => s.x === head.x && s.y === head.y);
+          if (hitWall || hitSelf) {
+            gameOver = true;
+            running = false;
+            stopLoop();
+            statusEl.textContent = 'Game Over';
+            pauseBtn.disabled = true;
+            startBtn.textContent = 'Start';
+            draw();
+            return;
+          }
+
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) {
+            score += 1;
+            scoreEl.textContent = String(score);
+            if (score > bestScore) {
+              bestScore = score;
+              bestEl.textContent = String(bestScore);
+              try {
+                localStorage.setItem(BEST_KEY, String(bestScore));
+              } catch (_) {}
+            }
+            spawnFood();
+          } else {
+            snake.pop();
+          }
+          draw();
+        }
+
+        function startLoop() {
+          stopLoop();
+          loopId = setInterval(tick, speedMs);
+        }
+
+        function startGame() {
+          if (gameOver) resetState();
+          running = true;
+          paused = false;
+          statusEl.textContent = 'Playing';
+          startBtn.textContent = 'Running';
+          pauseBtn.disabled = false;
+          pauseBtn.textContent = 'Pause';
+          startLoop();
+        }
+
+        function togglePause() {
+          if (!running || gameOver) return;
+          paused = !paused;
+          statusEl.textContent = paused ? 'Paused' : 'Playing';
+          pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+        }
+
+        function setDirection(nx, ny) {
+          // Prevent reversing directly into yourself
+          if (dir.x === -nx && dir.y === -ny) return;
+          nextDir = { x: nx, y: ny };
+          if (!running && !gameOver) startGame();
+        }
+
+        function onKeyDown(e) {
+          const k = e.key.toLowerCase();
+          if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+            e.preventDefault();
+          }
+          if (k === 'arrowup' || k === 'w') setDirection(0, -1);
+          else if (k === 'arrowdown' || k === 's') setDirection(0, 1);
+          else if (k === 'arrowleft' || k === 'a') setDirection(-1, 0);
+          else if (k === 'arrowright' || k === 'd') setDirection(1, 0);
+          else if (k === ' ') togglePause();
+        }
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        function onTouchStart(e) {
+          const t = e.touches && e.touches[0];
+          if (!t) return;
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+        }
+        function onTouchEnd(e) {
+          const t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - touchStartX;
+          const dy = t.clientY - touchStartY;
+          if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            setDirection(dx > 0 ? 1 : -1, 0);
+          } else {
+            setDirection(0, dy > 0 ? 1 : -1);
+          }
+        }
+
+        container.querySelectorAll('.snake-dpad-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const d = btn.dataset.dir;
+            if (d === 'up') setDirection(0, -1);
+            else if (d === 'down') setDirection(0, 1);
+            else if (d === 'left') setDirection(-1, 0);
+            else if (d === 'right') setDirection(1, 0);
+          });
+        });
+
+        startBtn.addEventListener('click', () => {
+          if (running && paused) togglePause();
+          else startGame();
+        });
+        pauseBtn.addEventListener('click', togglePause);
+        restartBtn.addEventListener('click', () => {
+          resetState();
+          startGame();
+        });
+        speedSelect.addEventListener('change', () => {
+          speedMs = parseInt(speedSelect.value, 10) || 150;
+          if (running && !paused && !gameOver) startLoop();
+        });
+
+        window.addEventListener('keydown', onKeyDown, { passive: false });
+        wrap.addEventListener('touchstart', onTouchStart, { passive: true });
+        wrap.addEventListener('touchend', onTouchEnd, { passive: true });
+
+        activeCleanup = () => {
+          stopLoop();
+          window.removeEventListener('keydown', onKeyDown);
+          wrap.removeEventListener('touchstart', onTouchStart);
+          wrap.removeEventListener('touchend', onTouchEnd);
+        };
+
+        resetState();
+      }
+
+      // Initial render
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
